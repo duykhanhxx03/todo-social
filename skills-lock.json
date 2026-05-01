@@ -60,6 +60,12 @@
       "sourceType": "github",
       "skillPath": "skills/flutter-use-http-package/SKILL.md",
       "computedHash": "ba142aa34707ede33beeb8d55084ef87deb127e1eda2ec573d99e2bffec9bf2a"
+    },
+    "sleek-design-mobile-apps": {
+      "source": "sleekdotdesign/agent-skills",
+      "sourceType": "github",
+      "skillPath": "skills/design-mobile-apps/SKILL.md",
+      "computedHash": "221077750eaa965acb6062c3c345aa834b098bf4b6c53085687d33275298c1f5"
     }
   }
 }
