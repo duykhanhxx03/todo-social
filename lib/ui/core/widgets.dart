@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
 import 'theme.dart';
 
 // ═══════════════════════════════════════════════════════════════
@@ -102,7 +103,7 @@ class _NeoButtonState extends State<NeoButton> {
 // ═══════════════════════════════════════════════════════════════
 class NeoChip extends StatelessWidget {
   final String label;
-  final String? emoji;
+  final PhosphorIconData? icon;
   final Color color;
   final Color textColor;
   final double rotation;
@@ -111,7 +112,7 @@ class NeoChip extends StatelessWidget {
   const NeoChip({
     super.key,
     required this.label,
-    this.emoji,
+    this.icon,
     this.color = AppColors.primary,
     this.textColor = AppColors.primaryForeground,
     this.rotation = 0,
@@ -135,8 +136,8 @@ class NeoChip extends StatelessWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              if (emoji != null) ...[
-                Text(emoji!, style: const TextStyle(fontSize: 18)),
+              if (icon != null) ...[
+                PhosphorIcon(icon!, size: 20),
                 const SizedBox(width: 6),
               ],
               Text(
@@ -213,13 +214,13 @@ class _NeoIconButtonState extends State<NeoIconButton> {
 // ═══════════════════════════════════════════════════════════════
 class SectionHeader extends StatelessWidget {
   final String title;
-  final String? emoji;
+  final PhosphorIconData? icon;
   final Widget? trailing;
 
   const SectionHeader({
     super.key,
     required this.title,
-    this.emoji,
+    this.icon,
     this.trailing,
   });
 
@@ -230,23 +231,20 @@ class SectionHeader extends StatelessWidget {
       child: Row(
         children: [
           Expanded(
-            child: Text.rich(
-              TextSpan(
-                children: [
-                  TextSpan(
-                    text: title,
-                    style: AppTheme.heading(
-                      fontSize: 22,
-                      color: AppColors.border,
-                    ),
+            child: Row(
+              children: [
+                Text(
+                  title,
+                  style: AppTheme.heading(
+                    fontSize: 22,
+                    color: AppColors.border,
                   ),
-                  if (emoji != null)
-                    TextSpan(
-                      text: ' $emoji',
-                      style: const TextStyle(fontSize: 22),
-                    ),
+                ),
+                if (icon != null) ...[
+                  const SizedBox(width: 8),
+                  PhosphorIcon(icon!, size: 22, color: AppColors.border),
                 ],
-              ),
+              ],
             ),
           ),
           if (trailing != null) trailing!,
@@ -309,14 +307,14 @@ class AppAvatar extends StatelessWidget {
 // Empty State Widget
 // ═══════════════════════════════════════════════════════════════
 class EmptyStateWidget extends StatelessWidget {
-  final String emoji;
+  final PhosphorIconData icon;
   final String title;
   final String? subtitle;
   final Widget? action;
 
   const EmptyStateWidget({
     super.key,
-    required this.emoji,
+    required this.icon,
     required this.title,
     this.subtitle,
     this.action,
@@ -330,7 +328,7 @@ class EmptyStateWidget extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(emoji, style: const TextStyle(fontSize: 64)),
+            PhosphorIcon(icon, size: 72, color: AppColors.mutedForeground),
             const SizedBox(height: 16),
             Text(
               title,
@@ -376,7 +374,11 @@ class StreakFireWidget extends StatelessWidget {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text('🔥', style: TextStyle(fontSize: size * 0.7)),
+        PhosphorIcon(
+          PhosphorIcons.fire(PhosphorIconsStyle.fill),
+          size: size * 0.7,
+          color: AppColors.accent,
+        ),
         Text(
           '$streakCount',
           style: AppTheme.heading(
@@ -395,7 +397,7 @@ class StreakFireWidget extends StatelessWidget {
 class StatusBadge extends StatelessWidget {
   final String label;
   final Color color;
-  final IconData? icon;
+  final PhosphorIconData? icon;
 
   const StatusBadge({
     super.key,
@@ -417,7 +419,7 @@ class StatusBadge extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           if (icon != null) ...[
-            Icon(icon, size: 14, color: color),
+            PhosphorIcon(icon!, size: 16, color: color),
             const SizedBox(width: 4),
           ],
           Text(
@@ -595,7 +597,7 @@ class _SemiCircleBorderPainter extends CustomPainter {
 // Reaction Button — social reaction with emoji
 // ═══════════════════════════════════════════════════════════════
 class ReactionButton extends StatelessWidget {
-  final String emoji;
+  final PhosphorIconData icon;
   final String label;
   final bool selected;
   final int count;
@@ -603,7 +605,7 @@ class ReactionButton extends StatelessWidget {
 
   const ReactionButton({
     super.key,
-    required this.emoji,
+    required this.icon,
     required this.label,
     this.selected = false,
     this.count = 0,
@@ -627,7 +629,7 @@ class ReactionButton extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(emoji, style: const TextStyle(fontSize: 18)),
+            PhosphorIcon(icon, size: selected ? 22 : 20),
             if (count > 0) ...[
               const SizedBox(width: 6),
               Text(
@@ -641,6 +643,56 @@ class ReactionButton extends StatelessWidget {
             ],
           ],
         ),
+      ),
+    );
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════
+// Neo App Bar — standardized top header for all screens
+// ═══════════════════════════════════════════════════════════════
+class NeoAppBar extends StatelessWidget {
+  final String title;
+  final bool showBack;
+  final VoidCallback? onBack;
+  final Widget? trailing;
+
+  const NeoAppBar({
+    super.key,
+    required this.title,
+    this.showBack = false,
+    this.onBack,
+    this.trailing,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: EdgeInsets.fromLTRB(
+          16, MediaQuery.of(context).padding.top + 12, 16, 14),
+      decoration: const BoxDecoration(
+        color: AppColors.card,
+        border:
+            Border(bottom: BorderSide(color: AppColors.border, width: 4)),
+      ),
+      child: Row(
+        children: [
+          if (showBack) ...[
+            NeoIconButton(
+              size: 44,
+              onTap: onBack ?? () => Navigator.of(context).pop(),
+              child: PhosphorIcon(
+                PhosphorIcons.arrowLeft(PhosphorIconsStyle.bold),
+                size: 24,
+              ),
+            ),
+            const SizedBox(width: 12),
+          ],
+          Expanded(
+            child: Text(title, style: AppTheme.heading(fontSize: 24)),
+          ),
+          if (trailing != null) trailing!,
+        ],
       ),
     );
   }

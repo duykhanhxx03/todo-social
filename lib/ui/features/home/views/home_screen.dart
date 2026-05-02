@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
@@ -38,42 +39,43 @@ class HomeScreen extends ConsumerWidget {
           // ── Neo Header ──
           SliverToBoxAdapter(
             child: Container(
-              padding: EdgeInsets.only(
-                top: MediaQuery.of(context).padding.top + 12,
-                bottom: 24,
-                left: 24,
-                right: 24,
-              ),
+              padding: EdgeInsets.fromLTRB(
+                  16, MediaQuery.of(context).padding.top + 12, 16, 14),
               decoration: const BoxDecoration(
-                color: AppColors.background,
+                color: AppColors.card,
                 border: Border(
                   bottom: BorderSide(color: AppColors.border, width: 4),
                 ),
-                boxShadow: [
-                  BoxShadow(color: AppColors.border, offset: Offset(0, 4)),
-                ],
               ),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text.rich(
-                    TextSpan(children: [
-                      TextSpan(
-                        text: 'Hôm nay ',
-                        style: AppTheme.heading(
-                            fontSize: 28, color: AppColors.border),
-                      ),
-                      const TextSpan(
-                          text: '☀️', style: TextStyle(fontSize: 28)),
-                    ]),
+                  Text('Hôm nay',
+                    style: AppTheme.heading(fontSize: 24, color: AppColors.border),
                   ),
                   Row(
                     children: [
-                      GestureDetector(
+                      NeoButton(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 8, vertical: 6),
                         onTap: () => context.push('/streak'),
-                        child: StreakFireWidget(
-                          streakCount: streak.currentStreak,
-                          size: 36,
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            PhosphorIcon(
+                              PhosphorIcons.fire(PhosphorIconsStyle.fill),
+                              size: 28,
+                              color: AppColors.secondary,
+                            ),
+                            const SizedBox(width: 5),
+                            Text(
+                              '${streak.currentStreak}',
+                              style: AppTheme.heading(
+                                fontSize: 15,
+                                color: AppColors.border,
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                       const SizedBox(width: 8),
@@ -82,8 +84,7 @@ class HomeScreen extends ConsumerWidget {
                         child: Stack(
                           clipBehavior: Clip.none,
                           children: [
-                            const Text('🔔',
-                                style: TextStyle(fontSize: 22)),
+                            PhosphorIcon(PhosphorIcons.bell(PhosphorIconsStyle.bold), size: 26),
                             if (unreadCount > 0)
                               Positioned(
                                 top: -6,
@@ -115,11 +116,23 @@ class HomeScreen extends ConsumerWidget {
           ),
           // ── Body ──
           if (todayOccurrences.isEmpty)
-            const SliverFillRemaining(
+            SliverFillRemaining(
               child: EmptyStateWidget(
-                emoji: '🎯',
+                icon: PhosphorIcons.target(),
                 title: 'Chưa có task nào hôm nay',
                 subtitle: 'Tạo task đầu tiên để bắt đầu!',
+                action: NeoButton(
+                  onTap: () => context.push('/task/create'),
+                  color: AppColors.primary,
+                  padding: const EdgeInsets.symmetric(
+                      horizontal: 32, vertical: 14),
+                  child: Text(
+                    '+ Tạo task',
+                    style: AppTheme.heading(
+                        fontSize: 16,
+                        color: AppColors.primaryForeground),
+                  ),
+                ),
               ),
             )
           else
@@ -133,7 +146,16 @@ class HomeScreen extends ConsumerWidget {
                     streakCount: streak.currentStreak,
                   ),
                   const SizedBox(height: 24),
-                  const SectionHeader(title: 'Tasks hôm nay', emoji: '📝'),
+                  SectionHeader(
+                    title: 'Tasks hôm nay',
+                    icon: PhosphorIcons.notepad(),
+                    trailing: NeoIconButton(
+                      onTap: () => context.push('/task/create'),
+                      size: 40,
+                      color: AppColors.secondary,
+                      child: PhosphorIcon(PhosphorIcons.plus(PhosphorIconsStyle.bold), size: 22),
+                    ),
+                  ),
                   const SizedBox(height: 8),
                   ...todayOccurrences.map((occ) => Padding(
                         padding: const EdgeInsets.only(bottom: 12),
@@ -213,20 +235,24 @@ class _ProgressCard extends StatelessWidget {
           // Progress bar with Neo style
           Container(
             height: 14,
+            clipBehavior: Clip.antiAlias,
             decoration: BoxDecoration(
-              color: AppColors.border.withValues(alpha: 0.3),
               borderRadius: BorderRadius.circular(100),
               border: Border.all(color: AppColors.border, width: 2),
             ),
-            child: FractionallySizedBox(
-              alignment: Alignment.centerLeft,
-              widthFactor: progress,
-              child: Container(
-                decoration: BoxDecoration(
-                  color: AppColors.secondary,
-                  borderRadius: BorderRadius.circular(100),
+            child: Stack(
+              children: [
+                Container(
+                  color: AppColors.border.withValues(alpha: 0.15),
                 ),
-              ),
+                FractionallySizedBox(
+                  widthFactor: progress.clamp(0.0, 1.0),
+                  heightFactor: 1.0,
+                  child: Container(
+                    color: AppColors.secondary,
+                  ),
+                ),
+              ],
             ),
           ),
         ],
@@ -246,18 +272,18 @@ class _OccurrenceCard extends StatelessWidget {
     required this.onTap,
   });
 
-  String _statusEmoji() {
+  PhosphorIconData _statusIcon() {
     switch (occurrence.status) {
       case OccurrenceStatus.completedOnTime:
-        return '✅';
+        return PhosphorIcons.checkCircle(PhosphorIconsStyle.bold);
       case OccurrenceStatus.completedLate:
-        return '⏰';
+        return PhosphorIcons.clockCounterClockwise();
       case OccurrenceStatus.failed:
-        return '❌';
+        return PhosphorIcons.xCircle(PhosphorIconsStyle.bold);
       case OccurrenceStatus.active:
-        return occurrence.isOverdue ? '⚠️' : '⬜';
+        return occurrence.isOverdue ? PhosphorIcons.warning(PhosphorIconsStyle.bold) : PhosphorIcons.square();
       default:
-        return '⬜';
+        return PhosphorIcons.square();
     }
   }
 
@@ -276,84 +302,137 @@ class _OccurrenceCard extends StatelessWidget {
     }
   }
 
-  String _statusLabel() {
-    switch (occurrence.status) {
-      case OccurrenceStatus.completedOnTime:
-        return 'Hoàn thành';
-      case OccurrenceStatus.completedLate:
-        return 'Muộn';
-      case OccurrenceStatus.failed:
-        return 'Thất bại';
-      case OccurrenceStatus.active:
-        return occurrence.isOverdue ? 'Quá hạn' : 'Đang chờ';
-      default:
-        return '';
-    }
-  }
+  bool get _isDone =>
+      occurrence.status == OccurrenceStatus.completedOnTime ||
+      occurrence.status == OccurrenceStatus.completedLate;
 
   @override
   Widget build(BuildContext context) {
     final isCompletable = occurrence.status == OccurrenceStatus.active ||
         occurrence.status == OccurrenceStatus.failed;
+    final statusColor = _statusColor();
 
     return GestureDetector(
       onTap: onTap,
-      child: NeoCard(
-        borderRadius: 24,
-        shadow: AppShadows.medium(),
-        padding: const EdgeInsets.all(16),
-        child: Row(
-          children: [
-            // Status emoji / tap to complete
-            GestureDetector(
-              onTap: isCompletable ? onComplete : null,
-              child: Text(
-                _statusEmoji(),
-                style: const TextStyle(fontSize: 28),
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    occurrence.taskTitle,
-                    style: AppTheme.heading(
-                      fontSize: 15,
-                      color: occurrence.status ==
-                              OccurrenceStatus.completedOnTime
-                          ? AppColors.mutedForeground
-                          : AppColors.foreground,
+      child: Container(
+        decoration: BoxDecoration(
+          color: AppColors.card,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: AppColors.border, width: 3),
+          boxShadow: AppShadows.medium(),
+        ),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(13),
+          child: IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                // ── Status strip ──
+                Container(
+                  width: 6,
+                  color: statusColor,
+                ),
+                // ── Content ──
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(12, 14, 14, 14),
+                    child: Row(
+                      children: [
+                        // Tap-to-complete icon
+                        GestureDetector(
+                          onTap: isCompletable ? onComplete : null,
+                          behavior: HitTestBehavior.opaque,
+                          child: Padding(
+                            padding: const EdgeInsets.only(right: 12),
+                            child: PhosphorIcon(
+                              _statusIcon(),
+                              size: 26,
+                              color: statusColor,
+                            ),
+                          ),
+                        ),
+                        // Task info
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                occurrence.taskTitle,
+                                style: AppTheme.heading(
+                                  fontSize: 15,
+                                  color: _isDone
+                                      ? AppColors.mutedForeground
+                                      : AppColors.foreground,
+                                ).copyWith(
+                                  decoration: _isDone
+                                      ? TextDecoration.lineThrough
+                                      : null,
+                                  decorationColor: AppColors.mutedForeground,
+                                  decorationThickness: 2.5,
+                                ),
+                              ),
+                              const SizedBox(height: 5),
+                              Row(
+                                children: [
+                                  PhosphorIcon(
+                                    PhosphorIcons.clock(PhosphorIconsStyle.bold),
+                                    size: 13,
+                                    color: statusColor,
+                                  ),
+                                  const SizedBox(width: 3),
+                                  Text(
+                                    DateFormat('HH:mm').format(occurrence.dueAt),
+                                    style: AppTheme.body(
+                                      fontSize: 12,
+                                      color: statusColor,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                  if (occurrence.taskCategory != null) ...[
+                                    const SizedBox(width: 8),
+                                    Container(
+                                      padding: const EdgeInsets.symmetric(
+                                          horizontal: 8, vertical: 2),
+                                      decoration: BoxDecoration(
+                                        color: AppColors.secondary
+                                            .withValues(alpha: 0.15),
+                                        borderRadius: BorderRadius.circular(6),
+                                        border: Border.all(
+                                          color: AppColors.secondary
+                                              .withValues(alpha: 0.5),
+                                          width: 1.5,
+                                        ),
+                                      ),
+                                      child: Text(
+                                        occurrence.taskCategory!,
+                                        style: AppTheme.body(
+                                          fontSize: 11,
+                                          color: AppColors.border,
+                                          fontWeight: FontWeight.w800,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ],
+                              ),
+                            ],
+                          ),
+                        ),
+                        // Chevron hint
+                        if (!_isDone)
+                          PhosphorIcon(
+                            PhosphorIcons.caretRight(PhosphorIconsStyle.bold),
+                            size: 16,
+                            color: AppColors.mutedForeground,
+                          ),
+                      ],
                     ),
                   ),
-                  const SizedBox(height: 4),
-                  Row(
-                    children: [
-                      Text(
-                        '⏰ ${DateFormat('HH:mm').format(occurrence.dueAt)}',
-                        style: AppTheme.body(
-                          fontSize: 12,
-                          color: _statusColor(),
-                        ),
-                      ),
-                      if (occurrence.taskCategory != null) ...[
-                        const SizedBox(width: 10),
-                        StatusBadge(
-                          label: occurrence.taskCategory!,
-                          color: AppColors.secondary,
-                        ),
-                      ],
-                    ],
-                  ),
-                ],
-              ),
+                ),
+              ],
             ),
-            StatusBadge(
-              label: _statusLabel(),
-              color: _statusColor(),
-            ),
-          ],
+          ),
         ),
       ),
     );

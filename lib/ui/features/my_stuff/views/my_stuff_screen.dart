@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
 import '../../../core/theme.dart';
 import '../../../core/widgets.dart';
 
@@ -20,10 +21,10 @@ class MyStuffScreen extends StatelessWidget {
               delegate: SliverChildListDelegate([
                 _LevelProgressCard(),
                 const SizedBox(height: 32),
-                const SectionHeader(title: 'Planned Fun', emoji: '📅'),
+                SectionHeader(title: 'Planned Fun', icon: PhosphorIcons.calendar()),
                 _PlannedFunCard(),
                 const SizedBox(height: 32),
-                const SectionHeader(title: 'My Creations', emoji: '🖼️'),
+                SectionHeader(title: 'My Creations', icon: PhosphorIcons.image()),
               ]),
             ),
           ),
@@ -33,7 +34,7 @@ class MyStuffScreen extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(24, 32, 24, 100),
             sliver: SliverList(
               delegate: SliverChildListDelegate([
-                const SectionHeader(title: 'Saved for Later', emoji: '💖'),
+                SectionHeader(title: 'Saved for Later', icon: PhosphorIcons.heart()),
                 _SavedForLaterList(),
               ]),
             ),
@@ -51,34 +52,24 @@ class _MyStuffHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: EdgeInsets.only(
-        top: MediaQuery.of(context).padding.top + 12,
-        bottom: 24,
-        left: 24,
-        right: 24,
-      ),
+      padding: EdgeInsets.fromLTRB(
+          16, MediaQuery.of(context).padding.top + 12, 16, 14),
       decoration: const BoxDecoration(
-        color: AppColors.background,
+        color: AppColors.card,
         border: Border(
           bottom: BorderSide(color: AppColors.border, width: 4),
         ),
-        boxShadow: [BoxShadow(color: AppColors.border, offset: Offset(0, 4))],
       ),
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text.rich(
-            TextSpan(children: [
-              TextSpan(
-                text: 'My Backpack ',
-                style: AppTheme.heading(fontSize: 28, color: AppColors.border),
-              ),
-              const TextSpan(text: '🎒', style: TextStyle(fontSize: 28)),
-            ]),
+          Expanded(
+            child: Text('My Backpack',
+              style: AppTheme.heading(fontSize: 24, color: AppColors.border),
+            ),
           ),
           NeoIconButton(
             onTap: () {},
-            child: const Text('⚙️', style: TextStyle(fontSize: 24)),
+            child: PhosphorIcon(PhosphorIcons.gear(PhosphorIconsStyle.bold), size: 24),
           ),
         ],
       ),
@@ -110,7 +101,7 @@ class _LevelProgressCard extends StatelessWidget {
                   color: AppColors.primaryForeground,
                 ),
               ),
-              const TextSpan(text: '📊', style: TextStyle(fontSize: 20)),
+              WidgetSpan(child: PhosphorIcon(PhosphorIcons.chartBar(), size: 22)),
             ]),
           ),
           const SizedBox(height: 16),
@@ -232,7 +223,7 @@ class _PlannedFunCard extends StatelessWidget {
               ],
             ),
           ),
-          const Text('⏰', style: TextStyle(fontSize: 24)),
+          PhosphorIcon(PhosphorIcons.alarm(), size: 26),
         ],
       ),
     );
@@ -332,8 +323,8 @@ class _CreationsCarousel extends StatelessWidget {
                         strokeAlign: BorderSide.strokeAlignInside,
                       ),
                     ),
-                    child: const Center(
-                      child: Icon(Icons.add, size: 32, color: AppColors.mutedForeground),
+                    child: Center(
+                      child: PhosphorIcon(PhosphorIcons.plus(PhosphorIconsStyle.bold), size: 36, color: AppColors.mutedForeground),
                     ),
                   ),
                   const SizedBox(height: 16),
@@ -365,13 +356,13 @@ class _SavedForLaterList extends StatelessWidget {
         _SavedItem(
           title: 'Living Room Hike',
           subtitle: 'Indoor Adventure',
-          emoji: '⛰️',
+          icon: PhosphorIcons.mountains(),
         ),
         const SizedBox(height: 12),
         _SavedItem(
           title: 'Balloon Tennis',
           subtitle: 'Game • Physics',
-          emoji: '🎈',
+          icon: PhosphorIcons.confetti(),
           rotation: -1,
         ),
       ],
@@ -380,13 +371,14 @@ class _SavedForLaterList extends StatelessWidget {
 }
 
 class _SavedItem extends StatelessWidget {
-  final String title, subtitle, emoji;
+  final String title, subtitle;
+  final PhosphorIconData icon;
   final double rotation;
 
   const _SavedItem({
     required this.title,
     required this.subtitle,
-    required this.emoji,
+    required this.icon,
     this.rotation = 0,
   });
 
@@ -399,7 +391,7 @@ class _SavedItem extends StatelessWidget {
       padding: const EdgeInsets.all(16),
       child: Row(
         children: [
-          Text(emoji, style: const TextStyle(fontSize: 28)),
+          PhosphorIcon(icon, size: 32),
           const SizedBox(width: 16),
           Expanded(
             child: Column(
@@ -420,11 +412,7 @@ class _SavedItem extends StatelessWidget {
               ],
             ),
           ),
-          const Icon(
-            Icons.chevron_right,
-            size: 24,
-            color: AppColors.foreground,
-          ),
+          PhosphorIcon(PhosphorIcons.caretRight(PhosphorIconsStyle.bold), size: 26, color: AppColors.foreground),
         ],
       ),
     );

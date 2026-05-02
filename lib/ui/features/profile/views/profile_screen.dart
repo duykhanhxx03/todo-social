@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../data/providers.dart';
@@ -46,33 +47,23 @@ class ProfileScreen extends ConsumerWidget {
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text.rich(
-                          TextSpan(children: [
-                            TextSpan(
-                              text: 'Profile ',
-                              style: AppTheme.heading(
-                                fontSize: 24,
-                                color: AppColors.primaryForeground,
-                              ),
-                            ),
-                            const TextSpan(
-                              text: '😀',
-                              style: TextStyle(fontSize: 24),
-                            ),
-                          ]),
+                        Text(
+                          'Profile',
+                          style: AppTheme.heading(
+                            fontSize: 24,
+                            color: AppColors.primaryForeground,
+                          ),
                         ),
                         Row(
                           children: [
                             NeoIconButton(
                               onTap: () => context.push('/notifications'),
-                              child: const Text('🔔',
-                                  style: TextStyle(fontSize: 22)),
+                              child: PhosphorIcon(PhosphorIcons.bell(PhosphorIconsStyle.bold), size: 24),
                             ),
                             const SizedBox(width: 8),
                             NeoIconButton(
                               onTap: () => context.push('/settings'),
-                              child: const Text('⚙️',
-                                  style: TextStyle(fontSize: 22)),
+                              child: PhosphorIcon(PhosphorIcons.gear(PhosphorIconsStyle.bold), size: 24),
                             ),
                           ],
                         ),
@@ -141,7 +132,7 @@ class ProfileScreen extends ConsumerWidget {
                       child: _ProfileStat(
                         value: '${streak.currentStreak}',
                         label: 'Streak',
-                        emoji: '🔥',
+                        icon: PhosphorIcons.flame(),
                       ),
                     ),
                   ),
@@ -154,7 +145,7 @@ class ProfileScreen extends ConsumerWidget {
                       child: _ProfileStat(
                         value: '${friends.length}',
                         label: 'Friends',
-                        emoji: '👥',
+                        icon: PhosphorIcons.usersThree(),
                       ),
                     ),
                   ),
@@ -164,10 +155,10 @@ class ProfileScreen extends ConsumerWidget {
                       rotation: -1,
                       padding: const EdgeInsets.symmetric(vertical: 14),
                       color: AppColors.accent,
-                      child: const _ProfileStat(
+                      child: _ProfileStat(
                         value: '87%',
                         label: 'On-time',
-                        emoji: '✅',
+                        icon: PhosphorIcons.checkCircle(),
                       ),
                     ),
                   ),
@@ -183,7 +174,7 @@ class ProfileScreen extends ConsumerWidget {
                 onTap: () {},
                 child: Center(
                   child: Text(
-                    '✏️  Edit Profile',
+                    'Edit Profile',
                     style: AppTheme.heading(
                       fontSize: 16,
                       color: AppColors.secondaryForeground,
@@ -198,32 +189,32 @@ class ProfileScreen extends ConsumerWidget {
               padding: const EdgeInsets.symmetric(horizontal: 24),
               child: Column(
                 children: [
-                  const SectionHeader(title: 'Activity', emoji: '⚡'),
+                  SectionHeader(title: 'Activity', icon: PhosphorIcons.lightning()),
                   _ProfileActionItem(
-                    emoji: '🔥',
+                    icon: PhosphorIcons.flame(),
                     title: 'Streak Center',
                     subtitle: 'View streaks & milestones',
                     onTap: () => context.push('/streak'),
                   ),
                   const SizedBox(height: 12),
                   _ProfileActionItem(
-                    emoji: '✅',
+                    icon: PhosphorIcons.checkCircle(),
                     title: 'Task History',
                     subtitle: 'View completed & failed tasks',
                     rotation: 1,
                     onTap: () {},
                   ),
                   const SizedBox(height: 28),
-                  const SectionHeader(title: 'Account', emoji: '🔑'),
+                  SectionHeader(title: 'Account', icon: PhosphorIcons.key()),
                   _ProfileActionItem(
-                    emoji: '✏️',
+                    icon: PhosphorIcons.pencilSimple(),
                     title: 'Edit Profile',
                     subtitle: 'Name, avatar, bio...',
                     onTap: () {},
                   ),
                   const SizedBox(height: 12),
                   _ProfileActionItem(
-                    emoji: '🚪',
+                    icon: PhosphorIcons.signOut(),
                     title: 'Sign Out',
                     subtitle: 'Sign out of this device',
                     rotation: -1,
@@ -246,19 +237,19 @@ class ProfileScreen extends ConsumerWidget {
 class _ProfileStat extends StatelessWidget {
   final String value;
   final String label;
-  final String emoji;
+  final PhosphorIconData icon;
 
-  const _ProfileStat({
+  _ProfileStat({
     required this.value,
     required this.label,
-    required this.emoji,
+    required this.icon,
   });
 
   @override
   Widget build(BuildContext context) {
     return Column(
       children: [
-        Text(emoji, style: const TextStyle(fontSize: 22)),
+        PhosphorIcon(icon, size: 26, color: AppColors.primaryForeground),
         const SizedBox(height: 4),
         Text(
           value,
@@ -280,14 +271,14 @@ class _ProfileStat extends StatelessWidget {
 }
 
 class _ProfileActionItem extends StatelessWidget {
-  final String emoji;
+  final PhosphorIconData icon;
   final String title;
   final String subtitle;
   final VoidCallback onTap;
   final double rotation;
 
   const _ProfileActionItem({
-    required this.emoji,
+    required this.icon,
     required this.title,
     required this.subtitle,
     required this.onTap,
@@ -305,7 +296,7 @@ class _ProfileActionItem extends StatelessWidget {
         padding: const EdgeInsets.all(16),
         child: Row(
           children: [
-            Text(emoji, style: const TextStyle(fontSize: 28)),
+            PhosphorIcon(icon, size: 30),
             const SizedBox(width: 16),
             Expanded(
               child: Column(
@@ -323,7 +314,7 @@ class _ProfileActionItem extends StatelessWidget {
                 ],
               ),
             ),
-            const Text('→', style: TextStyle(fontSize: 20)),
+            PhosphorIcon(PhosphorIcons.arrowRight(), size: 22),
           ],
         ),
       ),

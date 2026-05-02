@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../data/providers.dart';
@@ -48,95 +49,97 @@ class _FriendRequestsScreenState extends ConsumerState<FriendRequestsScreen>
         children: [
           Container(
             padding: EdgeInsets.fromLTRB(
-                20, MediaQuery.of(context).padding.top + 12, 20, 16),
+                16, MediaQuery.of(context).padding.top + 12, 16, 14),
             decoration: const BoxDecoration(
               color: AppColors.card,
               border: Border(
                   bottom: BorderSide(color: AppColors.border, width: 4)),
             ),
-            child: Column(
+            child: Row(
               children: [
-                Row(
-                  children: [
-                    NeoIconButton(
-                      size: 40,
-                      onTap: () => context.pop(),
-                      child: const Text('←',
-                          style: TextStyle(
-                              fontSize: 20, fontWeight: FontWeight.bold)),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Text('Lời mời kết bạn',
-                          style: AppTheme.heading(fontSize: 22)),
-                    ),
-                  ],
+                NeoIconButton(
+                  size: 44,
+                  onTap: () => context.pop(),
+                  child: PhosphorIcon(PhosphorIcons.arrowLeft(PhosphorIconsStyle.bold), size: 24),
                 ),
-                const SizedBox(height: 16),
-                Row(
-                  children: [
-                    Expanded(
-                      child: GestureDetector(
-                        onTap: () => _tabController.animateTo(0),
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(vertical: 10),
-                          decoration: BoxDecoration(
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text('Lời mời kết bạn',
+                      style: AppTheme.heading(fontSize: 24)),
+                ),
+              ],
+            ),
+          ),
+          // ── Tab Switcher ─────────────────────────────────────
+          Container(
+            color: AppColors.card,
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            child: Row(
+              children: [
+                Expanded(
+                  child: GestureDetector(
+                    onTap: () => _tabController.animateTo(0),
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 180),
+                      curve: Curves.easeOutCubic,
+                      padding: const EdgeInsets.symmetric(vertical: 11),
+                      decoration: BoxDecoration(
+                        color: _selectedTab == 0
+                            ? AppColors.primary
+                            : AppColors.card,
+                        borderRadius:
+                            BorderRadius.circular(AppRadius.small),
+                        border: Border.all(
+                            color: AppColors.border, width: 3),
+                        boxShadow:
+                            _selectedTab == 0 ? AppShadows.small() : null,
+                      ),
+                      child: Center(
+                        child: Text(
+                          'Nhận được',
+                          style: AppTheme.body(
+                            fontWeight: FontWeight.w900,
                             color: _selectedTab == 0
-                                ? AppColors.primary
-                                : AppColors.card,
-                            borderRadius:
-                                BorderRadius.circular(AppRadius.small),
-                            border: Border.all(
-                                color: AppColors.border, width: 3),
-                            boxShadow:
-                                _selectedTab == 0 ? AppShadows.small() : null,
-                          ),
-                          child: Center(
-                            child: Text(
-                              '📩 Nhận được',
-                              style: AppTheme.body(
-                                fontWeight: FontWeight.w800,
-                                color: _selectedTab == 0
-                                    ? AppColors.primaryForeground
-                                    : AppColors.foreground,
-                              ),
-                            ),
+                                ? AppColors.primaryForeground
+                                : AppColors.foreground,
                           ),
                         ),
                       ),
                     ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: GestureDetector(
-                        onTap: () => _tabController.animateTo(1),
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(vertical: 10),
-                          decoration: BoxDecoration(
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: GestureDetector(
+                    onTap: () => _tabController.animateTo(1),
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 180),
+                      curve: Curves.easeOutCubic,
+                      padding: const EdgeInsets.symmetric(vertical: 11),
+                      decoration: BoxDecoration(
+                        color: _selectedTab == 1
+                            ? AppColors.primary
+                            : AppColors.card,
+                        borderRadius:
+                            BorderRadius.circular(AppRadius.small),
+                        border: Border.all(
+                            color: AppColors.border, width: 3),
+                        boxShadow:
+                            _selectedTab == 1 ? AppShadows.small() : null,
+                      ),
+                      child: Center(
+                        child: Text(
+                          'Đã gửi',
+                          style: AppTheme.body(
+                            fontWeight: FontWeight.w900,
                             color: _selectedTab == 1
-                                ? AppColors.primary
-                                : AppColors.card,
-                            borderRadius:
-                                BorderRadius.circular(AppRadius.small),
-                            border: Border.all(
-                                color: AppColors.border, width: 3),
-                            boxShadow:
-                                _selectedTab == 1 ? AppShadows.small() : null,
-                          ),
-                          child: Center(
-                            child: Text(
-                              '📤 Đã gửi',
-                              style: AppTheme.body(
-                                fontWeight: FontWeight.w800,
-                                color: _selectedTab == 1
-                                    ? AppColors.primaryForeground
-                                    : AppColors.foreground,
-                              ),
-                            ),
+                                ? AppColors.primaryForeground
+                                : AppColors.foreground,
                           ),
                         ),
                       ),
                     ),
-                  ],
+                  ),
                 ),
               ],
             ),
@@ -211,7 +214,7 @@ class _RequestList extends StatelessWidget {
   Widget build(BuildContext context) {
     if (requests.isEmpty) {
       return EmptyStateWidget(
-        emoji: isIncoming ? '📩' : '📤',
+        icon: isIncoming ? PhosphorIcons.envelope() : PhosphorIcons.paperPlaneTilt(),
         title: isIncoming ? 'Không có lời mời nào' : 'Chưa gửi lời mời nào',
       );
     }

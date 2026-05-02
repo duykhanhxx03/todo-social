@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import '../../../../data/providers.dart';
 import '../../../../domain/models/notification.dart';
@@ -18,8 +20,7 @@ class NotificationsScreen extends ConsumerWidget {
       body: Column(
         children: [
           Container(
-            padding: EdgeInsets.fromLTRB(
-                20, MediaQuery.of(context).padding.top + 12, 20, 16),
+            padding: EdgeInsets.fromLTRB(16, MediaQuery.of(context).padding.top + 12, 16, 14),
             decoration: const BoxDecoration(
               color: AppColors.card,
               border: Border(
@@ -27,8 +28,12 @@ class NotificationsScreen extends ConsumerWidget {
             ),
             child: Row(
               children: [
-                const Text('🔔', style: TextStyle(fontSize: 28)),
-                const SizedBox(width: 10),
+                NeoIconButton(
+                  size: 44,
+                  onTap: () => Navigator.of(context).pop(),
+                  child: PhosphorIcon(PhosphorIcons.arrowLeft(PhosphorIconsStyle.bold), size: 24),
+                ),
+                const SizedBox(width: 12),
                 Expanded(
                   child: Text('Thông báo',
                       style: AppTheme.heading(fontSize: 24)),
@@ -54,8 +59,8 @@ class NotificationsScreen extends ConsumerWidget {
           ),
           Expanded(
             child: notifications.isEmpty
-                ? const EmptyStateWidget(
-                    emoji: '🔕',
+                ? EmptyStateWidget(
+                    icon: PhosphorIcons.bellSlash(),
                     title: 'Chưa có thông báo',
                   )
                 : ListView.builder(
@@ -73,6 +78,17 @@ class NotificationsScreen extends ConsumerWidget {
                             ref
                                 .read(notificationsProvider.notifier)
                                 .state = updated;
+                            switch (notif.type) {
+                              case NotificationType.friendRequestReceived:
+                              case NotificationType.friendRequestAccepted:
+                                context.push('/friends/requests');
+                              case NotificationType.streakMilestone:
+                              case NotificationType.streakBroken:
+                              case NotificationType.streakReviveAvailable:
+                                context.push('/streak');
+                              default:
+                                break;
+                            }
                           },
                         ),
                       );
@@ -94,19 +110,19 @@ class _NotificationTile extends StatelessWidget {
     required this.onTap,
   });
 
-  String _typeEmoji() {
+  PhosphorIconData _typeIcon() {
     return switch (notification.type) {
-      NotificationType.friendFailedTask => '❌',
-      NotificationType.reactionReceived => '👍',
-      NotificationType.commentReceived => '💬',
-      NotificationType.friendRequestReceived => '📩',
-      NotificationType.friendRequestAccepted => '🤝',
-      NotificationType.taskReminder => '⏰',
-      NotificationType.taskAtRisk => '🚨',
-      NotificationType.streakMilestone => '🔥',
-      NotificationType.streakBroken => '💔',
-      NotificationType.streakReviveAvailable => '🔄',
-      NotificationType.weeklyRecap => '📊',
+      NotificationType.friendFailedTask => PhosphorIcons.xCircle(PhosphorIconsStyle.bold),
+      NotificationType.reactionReceived => PhosphorIcons.thumbsUp(),
+      NotificationType.commentReceived => PhosphorIcons.chatCircle(),
+      NotificationType.friendRequestReceived => PhosphorIcons.envelope(),
+      NotificationType.friendRequestAccepted => PhosphorIcons.handshake(),
+      NotificationType.taskReminder => PhosphorIcons.alarm(),
+      NotificationType.taskAtRisk => PhosphorIcons.warning(),
+      NotificationType.streakMilestone => PhosphorIcons.flame(),
+      NotificationType.streakBroken => PhosphorIcons.heartBreak(),
+      NotificationType.streakReviveAvailable => PhosphorIcons.arrowCounterClockwise(PhosphorIconsStyle.bold),
+      NotificationType.weeklyRecap => PhosphorIcons.chartBar(),
     };
   }
 
@@ -148,8 +164,7 @@ class _NotificationTile extends StatelessWidget {
                 border: Border.all(color: AppColors.border, width: 3),
               ),
               child: Center(
-                child: Text(_typeEmoji(),
-                    style: const TextStyle(fontSize: 20)),
+                child: PhosphorIcon(_typeIcon(), size: 24, color: _typeColor()),
               ),
             ),
             const SizedBox(width: 12),

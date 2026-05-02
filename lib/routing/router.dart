@@ -7,8 +7,8 @@ import '../ui/features/auth/views/register_screen.dart';
 import '../ui/features/onboarding/views/onboarding_screen.dart';
 import '../ui/features/shell/main_shell.dart';
 import '../ui/features/home/views/home_screen.dart';
-import '../ui/features/discover/views/discover_screen.dart';
-import '../ui/features/my_stuff/views/my_stuff_screen.dart';
+import '../ui/features/feed/views/feed_screen.dart';
+import '../ui/features/friends/views/friends_screen.dart';
 import '../ui/features/profile/views/profile_screen.dart';
 import '../ui/features/task/views/create_task_screen.dart';
 import '../ui/features/task/views/task_detail_screen.dart';
@@ -65,15 +65,15 @@ final routerProvider = Provider<GoRouter>((ref) {
             ),
           ),
           GoRoute(
-            path: '/discover',
+            path: '/feed',
             pageBuilder: (context, state) => const NoTransitionPage(
-              child: DiscoverScreen(),
+              child: FeedScreen(),
             ),
           ),
           GoRoute(
-            path: '/my-stuff',
+            path: '/friends',
             pageBuilder: (context, state) => const NoTransitionPage(
-              child: MyStuffScreen(),
+              child: FriendsScreen(),
             ),
           ),
           GoRoute(

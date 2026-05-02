@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:uuid/uuid.dart';
@@ -18,18 +19,14 @@ class CreateTaskScreen extends ConsumerStatefulWidget {
 class _CreateTaskScreenState extends ConsumerState<CreateTaskScreen> {
   final _titleController = TextEditingController();
   final _descriptionController = TextEditingController();
-  final _aliasController = TextEditingController();
   final _formKey = GlobalKey<FormState>();
 
   TaskType _taskType = TaskType.oneTime;
   String _category = 'health';
   DateTime _dueDate = DateTime.now().add(const Duration(hours: 1));
   TimeOfDay _dueTime = TimeOfDay.now();
-  int _gracePeriod = 10;
-  bool _accountabilityEnabled = false;
-  VisibilityMode _visibility = VisibilityMode.selectedFriends;
-  bool _countTowardStreak = true;
-  bool _sensitiveFlag = false;
+  bool _accountabilityEnabled = true;
+  VisibilityMode _visibility = VisibilityMode.allFriends;
   final List<String> _selectedFriendIds = [];
 
   final _categories = [
@@ -45,7 +42,6 @@ class _CreateTaskScreenState extends ConsumerState<CreateTaskScreen> {
   void dispose() {
     _titleController.dispose();
     _descriptionController.dispose();
-    _aliasController.dispose();
     super.dispose();
   }
 
@@ -88,15 +84,13 @@ class _CreateTaskScreenState extends ConsumerState<CreateTaskScreen> {
       category: _category,
       type: _taskType,
       dueAt: dueAt,
-      gracePeriodMinutes: _gracePeriod,
+      gracePeriodMinutes: 10,
       accountabilityEnabled: _accountabilityEnabled,
       visibilityMode: _visibility,
       audienceUserIds: _selectedFriendIds,
-      countTowardStreak: _countTowardStreak,
-      sensitiveFlag: _sensitiveFlag,
-      socialAlias: _sensitiveFlag && _aliasController.text.isNotEmpty
-          ? _aliasController.text.trim()
-          : null,
+      countTowardStreak: true,
+      sensitiveFlag: false,
+      socialAlias: null,
       createdAt: DateTime.now(),
       updatedAt: DateTime.now(),
     );
@@ -125,8 +119,7 @@ class _CreateTaskScreenState extends ConsumerState<CreateTaskScreen> {
       body: Column(
         children: [
           Container(
-            padding: EdgeInsets.fromLTRB(
-                20, MediaQuery.of(context).padding.top + 12, 20, 16),
+            padding: EdgeInsets.fromLTRB(16, MediaQuery.of(context).padding.top + 12, 16, 14),
             decoration: const BoxDecoration(
               color: AppColors.card,
               border: Border(
@@ -135,18 +128,14 @@ class _CreateTaskScreenState extends ConsumerState<CreateTaskScreen> {
             child: Row(
               children: [
                 NeoIconButton(
-                  size: 40,
+                  size: 44,
                   onTap: () => context.pop(),
-                  child: const Text('←',
-                      style: TextStyle(
-                          fontSize: 20, fontWeight: FontWeight.bold)),
+                  child: PhosphorIcon(PhosphorIcons.arrowLeft(PhosphorIconsStyle.bold), size: 24),
                 ),
                 const SizedBox(width: 12),
-                const Text('📝', style: TextStyle(fontSize: 24)),
-                const SizedBox(width: 8),
                 Expanded(
                   child: Text('Tạo Task mới',
-                      style: AppTheme.heading(fontSize: 22)),
+                      style: AppTheme.heading(fontSize: 24)),
                 ),
                 NeoButton(
                   padding: const EdgeInsets.symmetric(
@@ -237,9 +226,7 @@ class _CreateTaskScreenState extends ConsumerState<CreateTaskScreen> {
                               crossAxisAlignment:
                                   CrossAxisAlignment.start,
                               children: [
-                                Text('📅 Ngày',
-                                    style: AppTheme.heading(
-                                        fontSize: 14)),
+                                Row(children: [PhosphorIcon(PhosphorIcons.calendar(), size: 14), const SizedBox(width: 4), Text('Ngày', style: AppTheme.heading(fontSize: 14))]),
                                 const SizedBox(height: 4),
                                 Text(
                                   '${_dueDate.day}/${_dueDate.month}/${_dueDate.year}',
@@ -261,9 +248,7 @@ class _CreateTaskScreenState extends ConsumerState<CreateTaskScreen> {
                               crossAxisAlignment:
                                   CrossAxisAlignment.start,
                               children: [
-                                Text('⏰ Giờ',
-                                    style: AppTheme.heading(
-                                        fontSize: 14)),
+                                Row(children: [PhosphorIcon(PhosphorIcons.alarm(), size: 14), const SizedBox(width: 4), Text('Giờ', style: AppTheme.heading(fontSize: 14))]),
                                 const SizedBox(height: 4),
                                 Text(
                                   '${_dueTime.hour.toString().padLeft(2, '0')}:${_dueTime.minute.toString().padLeft(2, '0')}',
@@ -277,27 +262,6 @@ class _CreateTaskScreenState extends ConsumerState<CreateTaskScreen> {
                       ),
                     ],
                   ),
-                  const SizedBox(height: 16),
-                  _NeoDropdown<int>(
-                    labelText: 'Grace period',
-                    value: _gracePeriod,
-                    items: const [
-                      DropdownMenuItem(
-                          value: 0, child: Text('Không')),
-                      DropdownMenuItem(
-                          value: 5, child: Text('5 phút')),
-                      DropdownMenuItem(
-                          value: 10, child: Text('10 phút')),
-                      DropdownMenuItem(
-                          value: 15, child: Text('15 phút')),
-                      DropdownMenuItem(
-                          value: 30, child: Text('30 phút')),
-                      DropdownMenuItem(
-                          value: 60, child: Text('60 phút')),
-                    ],
-                    onChanged: (v) =>
-                        setState(() => _gracePeriod = v ?? 10),
-                  ),
                   const SizedBox(height: 24),
                   Container(
                     height: 4,
@@ -308,17 +272,7 @@ class _CreateTaskScreenState extends ConsumerState<CreateTaskScreen> {
                   ),
                   const SizedBox(height: 16),
                   _NeoSwitch(
-                    emoji: '🔥',
-                    title: 'Tính vào Streak',
-                    subtitle:
-                        'Task này ảnh hưởng Main Streak của bạn',
-                    value: _countTowardStreak,
-                    onChanged: (v) =>
-                        setState(() => _countTowardStreak = v),
-                  ),
-                  const SizedBox(height: 12),
-                  _NeoSwitch(
-                    emoji: '👀',
+                    icon: PhosphorIcons.eye(),
                     title: 'Bật Accountability',
                     subtitle:
                         'Bạn bè sẽ biết khi bạn fail task này',
@@ -390,23 +344,6 @@ class _CreateTaskScreenState extends ConsumerState<CreateTaskScreen> {
                         ],
                       ),
                   ],
-                  const SizedBox(height: 16),
-                  _NeoSwitch(
-                    emoji: '🔒',
-                    title: 'Task nhạy cảm',
-                    subtitle: 'Ẩn title trên lock screen và feed',
-                    value: _sensitiveFlag,
-                    onChanged: (v) =>
-                        setState(() => _sensitiveFlag = v),
-                  ),
-                  if (_sensitiveFlag) ...[
-                    const SizedBox(height: 8),
-                    NeoTextField(
-                      controller: _aliasController,
-                      labelText: 'Tên thay thế cho social',
-                      hintText: 'VD: Personal task',
-                    ),
-                  ],
                   const SizedBox(height: 80),
                 ],
               ),
@@ -419,12 +356,12 @@ class _CreateTaskScreenState extends ConsumerState<CreateTaskScreen> {
 
   String _categoryLabel(String cat) {
     return switch (cat) {
-      'health' => '💪 Sức khỏe',
-      'learning' => '📚 Học tập',
-      'work' => '💼 Công việc',
-      'reading' => '📖 Đọc sách',
-      'fitness' => '🏃 Thể dục',
-      _ => '📌 Khác',
+      'health' => 'Sức khỏe',
+      'learning' => 'Học tập',
+      'work' => 'Công việc',
+      'reading' => 'Đọc sách',
+      'fitness' => 'Thể dục',
+      _ => 'Khác',
     };
   }
 }
@@ -474,14 +411,14 @@ class _NeoDropdown<T> extends StatelessWidget {
 }
 
 class _NeoSwitch extends StatelessWidget {
-  final String emoji;
+  final PhosphorIconData icon;
   final String title;
   final String subtitle;
   final bool value;
   final ValueChanged<bool> onChanged;
 
   const _NeoSwitch({
-    required this.emoji,
+    required this.icon,
     required this.title,
     required this.subtitle,
     required this.value,
@@ -495,7 +432,7 @@ class _NeoSwitch extends StatelessWidget {
       shadow: AppShadows.small(),
       child: Row(
         children: [
-          Text(emoji, style: const TextStyle(fontSize: 24)),
+          PhosphorIcon(icon, size: 22),
           const SizedBox(width: 12),
           Expanded(
             child: Column(

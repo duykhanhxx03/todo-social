@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/theme.dart';
@@ -46,8 +47,7 @@ class _SearchUsersScreenState extends ConsumerState<SearchUsersScreen> {
       body: Column(
         children: [
           Container(
-            padding: EdgeInsets.fromLTRB(
-                20, MediaQuery.of(context).padding.top + 12, 20, 16),
+            padding: EdgeInsets.fromLTRB(16, MediaQuery.of(context).padding.top + 12, 16, 14),
             decoration: const BoxDecoration(
               color: AppColors.card,
               border: Border(
@@ -56,11 +56,9 @@ class _SearchUsersScreenState extends ConsumerState<SearchUsersScreen> {
             child: Row(
               children: [
                 NeoIconButton(
-                  size: 40,
+                  size: 44,
                   onTap: () => context.pop(),
-                  child: const Text('←',
-                      style: TextStyle(
-                          fontSize: 20, fontWeight: FontWeight.bold)),
+                  child: PhosphorIcon(PhosphorIcons.arrowLeft(PhosphorIconsStyle.bold), size: 24),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
@@ -83,10 +81,9 @@ class _SearchUsersScreenState extends ConsumerState<SearchUsersScreen> {
                         border: InputBorder.none,
                         contentPadding: const EdgeInsets.symmetric(
                             horizontal: 16, vertical: 12),
-                        prefixIcon: const Padding(
-                          padding: EdgeInsets.only(left: 12, right: 4),
-                          child: Text('🔍',
-                              style: TextStyle(fontSize: 18)),
+                        prefixIcon: Padding(
+                          padding: const EdgeInsets.only(left: 12, right: 4),
+                          child: PhosphorIcon(PhosphorIcons.magnifyingGlass(PhosphorIconsStyle.bold), size: 20),
                         ),
                         prefixIconConstraints:
                             const BoxConstraints(minWidth: 40),
@@ -102,8 +99,8 @@ class _SearchUsersScreenState extends ConsumerState<SearchUsersScreen> {
             child: _isSearching
                 ? const Center(child: CircularProgressIndicator(color: AppColors.primary))
                 : _results.isEmpty
-                    ? const EmptyStateWidget(
-                        emoji: '🔍',
+                    ? EmptyStateWidget(
+                        icon: PhosphorIcons.magnifyingGlass(),
                         title: 'Tìm bạn bè',
                         subtitle: 'Nhập username để tìm kiếm',
                       )

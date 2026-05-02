@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../data/providers.dart';
@@ -19,8 +20,7 @@ class FriendsScreen extends ConsumerWidget {
       body: Column(
         children: [
           Container(
-            padding: EdgeInsets.fromLTRB(
-                20, MediaQuery.of(context).padding.top + 12, 20, 16),
+            padding: EdgeInsets.fromLTRB(16, MediaQuery.of(context).padding.top + 12, 16, 14),
             decoration: const BoxDecoration(
               color: AppColors.card,
               border: Border(
@@ -28,25 +28,22 @@ class FriendsScreen extends ConsumerWidget {
             ),
             child: Row(
               children: [
-                const Text('👥', style: TextStyle(fontSize: 28)),
-                const SizedBox(width: 10),
                 Expanded(
-                    child:
-                        Text('Bạn bè', style: AppTheme.heading(fontSize: 24))),
+                    child: Text('Bạn bè', style: AppTheme.heading(fontSize: 24))),
                 NeoIconButton(
-                  size: 40,
+                  size: 44,
                   onTap: () => context.push('/friends/search'),
-                  child: const Text('🔍', style: TextStyle(fontSize: 18)),
+                  child: PhosphorIcon(PhosphorIcons.magnifyingGlass(PhosphorIconsStyle.bold), size: 22),
                 ),
                 const SizedBox(width: 8),
                 Stack(
                   clipBehavior: Clip.none,
                   children: [
                     NeoIconButton(
-                      size: 40,
+                      size: 48,
                       onTap: () => context.push('/friends/requests'),
                       child:
-                          const Text('📩', style: TextStyle(fontSize: 18)),
+                          PhosphorIcon(PhosphorIcons.envelope(PhosphorIconsStyle.bold), size: 22),
                     ),
                     if (pendingCount > 0)
                       Positioned(
@@ -74,7 +71,7 @@ class FriendsScreen extends ConsumerWidget {
           Expanded(
             child: friends.isEmpty
                 ? EmptyStateWidget(
-                    emoji: '👥',
+                    icon: PhosphorIcons.usersThree(),
                     title: 'Chưa có bạn bè',
                     subtitle:
                         'Tìm và kết bạn để bắt đầu accountability',
@@ -130,31 +127,27 @@ class FriendsScreen extends ConsumerWidget {
                               ),
                               PopupMenuButton(
                                 itemBuilder: (context) => [
-                                  const PopupMenuItem(
+                                  PopupMenuItem(
                                     value: 'mute',
                                     child: ListTile(
-                                      leading: Icon(
-                                          Icons
-                                              .notifications_off_outlined),
-                                      title: Text('Tắt thông báo'),
+                                      leading: PhosphorIcon(PhosphorIcons.bellSlash()),
+                                      title: const Text('Tắt thông báo'),
                                       contentPadding: EdgeInsets.zero,
                                     ),
                                   ),
-                                  const PopupMenuItem(
+                                  PopupMenuItem(
                                     value: 'unfriend',
                                     child: ListTile(
-                                      leading:
-                                          Icon(Icons.person_remove),
-                                      title: Text('Hủy kết bạn'),
+                                      leading: PhosphorIcon(PhosphorIcons.userMinus()),
+                                      title: const Text('Hủy kết bạn'),
                                       contentPadding: EdgeInsets.zero,
                                     ),
                                   ),
-                                  const PopupMenuItem(
+                                  PopupMenuItem(
                                     value: 'block',
                                     child: ListTile(
-                                      leading: Icon(Icons.block,
-                                          color: Colors.red),
-                                      title: Text('Chặn',
+                                      leading: PhosphorIcon(PhosphorIcons.prohibit(), color: Colors.red),
+                                      title: const Text('Chặn',
                                           style: TextStyle(
                                               color: Colors.red)),
                                       contentPadding: EdgeInsets.zero,

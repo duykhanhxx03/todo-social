@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../data/providers.dart';
@@ -21,8 +22,7 @@ class SettingsScreen extends ConsumerWidget {
       body: Column(
         children: [
           Container(
-            padding: EdgeInsets.fromLTRB(
-                20, MediaQuery.of(context).padding.top + 12, 20, 16),
+            padding: EdgeInsets.fromLTRB(16, MediaQuery.of(context).padding.top + 12, 16, 14),
             decoration: const BoxDecoration(
               color: AppColors.card,
               border: Border(
@@ -30,8 +30,12 @@ class SettingsScreen extends ConsumerWidget {
             ),
             child: Row(
               children: [
-                const Text('⚙️', style: TextStyle(fontSize: 28)),
-                const SizedBox(width: 10),
+                NeoIconButton(
+                  size: 44,
+                  onTap: () => Navigator.of(context).pop(),
+                  child: PhosphorIcon(PhosphorIcons.arrowLeft(PhosphorIconsStyle.bold), size: 24),
+                ),
+                const SizedBox(width: 12),
                 Text('Cài đặt', style: AppTheme.heading(fontSize: 24)),
               ],
             ),
@@ -40,9 +44,9 @@ class SettingsScreen extends ConsumerWidget {
             child: ListView(
               padding: const EdgeInsets.all(16),
               children: [
-                const SectionHeader(title: 'Quyền riêng tư', emoji: '🔒'),
+                SectionHeader(title: 'Quyền riêng tư', icon: PhosphorIcons.lock()),
                 _NeoSwitchTile(
-                  emoji: '👤',
+                  icon: PhosphorIcons.user(),
                   title: 'Tìm thấy bằng username',
                   subtitle:
                       'Cho phép người khác tìm bạn bằng username',
@@ -55,7 +59,7 @@ class SettingsScreen extends ConsumerWidget {
                 ),
                 const SizedBox(height: 12),
                 _NeoSwitchTile(
-                  emoji: '📧',
+                  icon: PhosphorIcons.envelope(),
                   title: 'Tìm thấy bằng email',
                   subtitle:
                       'Cho phép người khác tìm bạn bằng email',
@@ -75,8 +79,7 @@ class SettingsScreen extends ConsumerWidget {
                     shadow: AppShadows.small(),
                     child: Row(
                       children: [
-                        const Text('👥',
-                            style: TextStyle(fontSize: 24)),
+                        PhosphorIcon(PhosphorIcons.usersThree(), size: 26),
                         const SizedBox(width: 12),
                         Expanded(
                           child: Column(
@@ -97,19 +100,16 @@ class SettingsScreen extends ConsumerWidget {
                             ],
                           ),
                         ),
-                        const Text('→',
-                            style: TextStyle(
-                                fontSize: 20,
-                                fontWeight: FontWeight.bold)),
+                        PhosphorIcon(PhosphorIcons.arrowRight(), size: 22),
                       ],
                     ),
                   ),
                 ),
                 const SizedBox(height: 24),
-                const SectionHeader(
-                    title: 'Thông báo', emoji: '🔔'),
+                SectionHeader(
+                    title: 'Thông báo', icon: PhosphorIcons.bell()),
                 _NeoSwitchTile(
-                  emoji: '🔕',
+                  icon: PhosphorIcons.bellSlash(),
                   title: 'Ẩn title trên lock screen',
                   subtitle:
                       'Notification nhạy cảm chỉ hiện text chung',
@@ -123,15 +123,15 @@ class SettingsScreen extends ConsumerWidget {
                 ),
                 const SizedBox(height: 12),
                 _NeoSettingsTile(
-                  emoji: '🌙',
+                  icon: PhosphorIcons.moon(),
                   title: 'Quiet hours',
                   subtitle:
                       'Tắt push notifications trong giờ nghỉ',
                   onTap: () {},
                 ),
                 const SizedBox(height: 24),
-                const SectionHeader(
-                    title: 'Reactions', emoji: '💬'),
+                SectionHeader(
+                    title: 'Reactions', icon: PhosphorIcons.chatCircle()),
                 GestureDetector(
                   onTap: () {
                     final newMode =
@@ -147,8 +147,7 @@ class SettingsScreen extends ConsumerWidget {
                     shadow: AppShadows.small(),
                     child: Row(
                       children: [
-                        const Text('😄',
-                            style: TextStyle(fontSize: 24)),
+                        PhosphorIcon(PhosphorIcons.smiley(), size: 26),
                         const SizedBox(width: 12),
                         Expanded(
                           child: Column(
@@ -171,31 +170,28 @@ class SettingsScreen extends ConsumerWidget {
                             ],
                           ),
                         ),
-                        const Text('→',
-                            style: TextStyle(
-                                fontSize: 20,
-                                fontWeight: FontWeight.bold)),
+                        PhosphorIcon(PhosphorIcons.arrowRight(), size: 22),
                       ],
                     ),
                   ),
                 ),
                 const SizedBox(height: 24),
-                const SectionHeader(
-                    title: 'Tài khoản', emoji: '🏠'),
+                SectionHeader(
+                    title: 'Tài khoản', icon: PhosphorIcons.house()),
                 _NeoSettingsTile(
-                  emoji: '🔑',
+                  icon: PhosphorIcons.key(),
                   title: 'Đổi mật khẩu',
                   onTap: () {},
                 ),
                 const SizedBox(height: 12),
                 _NeoSettingsTile(
-                  emoji: '📥',
+                  icon: PhosphorIcons.downloadSimple(),
                   title: 'Xuất dữ liệu',
                   onTap: () {},
                 ),
                 const SizedBox(height: 12),
                 _NeoSettingsTile(
-                  emoji: '📱',
+                  icon: PhosphorIcons.deviceMobile(),
                   title: 'Đăng xuất tất cả thiết bị',
                   onTap: () {},
                 ),
@@ -248,8 +244,7 @@ class SettingsScreen extends ConsumerWidget {
                         .withValues(alpha: 0.08),
                     child: Row(
                       children: [
-                        const Text('🗑️',
-                            style: TextStyle(fontSize: 24)),
+                        PhosphorIcon(PhosphorIcons.trash(PhosphorIconsStyle.bold), size: 26, color: AppColors.destructive),
                         const SizedBox(width: 12),
                         Expanded(
                           child: Text('Xóa tài khoản',
@@ -257,34 +252,30 @@ class SettingsScreen extends ConsumerWidget {
                                   fontWeight: FontWeight.w800,
                                   color: AppColors.destructive)),
                         ),
-                        Text('→',
-                            style: TextStyle(
-                                fontSize: 20,
-                                fontWeight: FontWeight.bold,
-                                color: AppColors.destructive)),
+                        PhosphorIcon(PhosphorIcons.arrowRight(), size: 22, color: AppColors.destructive),
                       ],
                     ),
                   ),
                 ),
                 const SizedBox(height: 24),
-                const SectionHeader(
-                    title: 'Giới thiệu', emoji: 'ℹ️'),
+                SectionHeader(
+                    title: 'Giới thiệu', icon: PhosphorIcons.info()),
                 NeoCard(
                   padding: const EdgeInsets.all(14),
                   shadow: AppShadows.small(),
                   child: Column(
                     children: [
                       _InfoItem(
-                          emoji: '📦',
+                          icon: PhosphorIcons.package(),
                           label: 'Phiên bản',
                           value: '0.1.0+1 (MVP)'),
                       const SizedBox(height: 12),
                       _InfoItem(
-                          emoji: '📜',
+                          icon: PhosphorIcons.scroll(),
                           label: 'Điều khoản sử dụng'),
                       const SizedBox(height: 12),
                       _InfoItem(
-                          emoji: '🛡️',
+                          icon: PhosphorIcons.shieldCheck(),
                           label: 'Chính sách bảo mật'),
                     ],
                   ),
@@ -380,14 +371,14 @@ class SettingsScreen extends ConsumerWidget {
 }
 
 class _NeoSwitchTile extends StatelessWidget {
-  final String emoji;
+  final PhosphorIconData icon;
   final String title;
   final String subtitle;
   final bool value;
   final ValueChanged<bool> onChanged;
 
   const _NeoSwitchTile({
-    required this.emoji,
+    required this.icon,
     required this.title,
     required this.subtitle,
     required this.value,
@@ -401,7 +392,7 @@ class _NeoSwitchTile extends StatelessWidget {
       shadow: AppShadows.small(),
       child: Row(
         children: [
-          Text(emoji, style: const TextStyle(fontSize: 24)),
+          PhosphorIcon(icon, size: 26),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
@@ -428,13 +419,13 @@ class _NeoSwitchTile extends StatelessWidget {
 }
 
 class _NeoSettingsTile extends StatelessWidget {
-  final String emoji;
+  final PhosphorIconData icon;
   final String title;
   final String? subtitle;
   final VoidCallback onTap;
 
   const _NeoSettingsTile({
-    required this.emoji,
+    required this.icon,
     required this.title,
     this.subtitle,
     required this.onTap,
@@ -449,7 +440,7 @@ class _NeoSettingsTile extends StatelessWidget {
         shadow: AppShadows.small(),
         child: Row(
           children: [
-            Text(emoji, style: const TextStyle(fontSize: 24)),
+            PhosphorIcon(icon, size: 26),
             const SizedBox(width: 12),
             Expanded(
               child: Column(
@@ -466,9 +457,7 @@ class _NeoSettingsTile extends StatelessWidget {
                 ],
               ),
             ),
-            const Text('→',
-                style: TextStyle(
-                    fontSize: 20, fontWeight: FontWeight.bold)),
+            PhosphorIcon(PhosphorIcons.arrowRight(), size: 22),
           ],
         ),
       ),
@@ -477,12 +466,12 @@ class _NeoSettingsTile extends StatelessWidget {
 }
 
 class _InfoItem extends StatelessWidget {
-  final String emoji;
+  final PhosphorIconData icon;
   final String label;
   final String? value;
 
   const _InfoItem({
-    required this.emoji,
+    required this.icon,
     required this.label,
     this.value,
   });
@@ -491,7 +480,7 @@ class _InfoItem extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        Text(emoji, style: const TextStyle(fontSize: 18)),
+        PhosphorIcon(icon, size: 20),
         const SizedBox(width: 10),
         Expanded(
           child: Text(label,

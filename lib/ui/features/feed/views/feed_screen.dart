@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
@@ -14,27 +15,8 @@ class FeedScreen extends ConsumerStatefulWidget {
   ConsumerState<FeedScreen> createState() => _FeedScreenState();
 }
 
-class _FeedScreenState extends ConsumerState<FeedScreen>
-    with SingleTickerProviderStateMixin {
-  late TabController _tabController;
+class _FeedScreenState extends ConsumerState<FeedScreen> {
   int _selectedTab = 0;
-
-  @override
-  void initState() {
-    super.initState();
-    _tabController = TabController(length: 2, vsync: this);
-    _tabController.addListener(() {
-      if (!_tabController.indexIsChanging) {
-        setState(() => _selectedTab = _tabController.index);
-      }
-    });
-  }
-
-  @override
-  void dispose() {
-    _tabController.dispose();
-    super.dispose();
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -42,54 +24,72 @@ class _FeedScreenState extends ConsumerState<FeedScreen>
     final friendEvents = events.where((e) => e.ownerId != 'me').toList();
     final myEvents = events.where((e) => e.ownerId == 'me').toList();
 
+    final shownEvents = _selectedTab == 0 ? friendEvents : myEvents;
+
     return Scaffold(
       backgroundColor: AppColors.background,
       body: Column(
         children: [
+          // ── Header ───────────────────────────────────────────
           Container(
             padding: EdgeInsets.fromLTRB(
-                20, MediaQuery.of(context).padding.top + 12, 20, 16),
+                16, MediaQuery.of(context).padding.top + 12, 16, 14),
             decoration: const BoxDecoration(
               color: AppColors.card,
               border: Border(
                   bottom: BorderSide(color: AppColors.border, width: 4)),
             ),
-            child: Column(
+            child: Row(
               children: [
-                Row(
-                  children: [
-                    const Text('📰', style: TextStyle(fontSize: 28)),
-                    const SizedBox(width: 10),
-                    Text('Feed', style: AppTheme.heading(fontSize: 28)),
-                  ],
-                ),
-                const SizedBox(height: 16),
-                Row(
-                  children: [
-                    _NeoTab(
-                      label: '👥 Bạn bè',
-                      isSelected: _selectedTab == 0,
-                      onTap: () => _tabController.animateTo(0),
-                    ),
-                    const SizedBox(width: 8),
-                    _NeoTab(
-                      label: '🙋 Của tôi',
-                      isSelected: _selectedTab == 1,
-                      onTap: () => _tabController.animateTo(1),
-                    ),
-                  ],
+                Text('Feed', style: AppTheme.heading(fontSize: 24)),
+                const Spacer(),
+                NeoIconButton(
+                  size: 44,
+                  onTap: () {},
+                  child: PhosphorIcon(PhosphorIcons.bell(PhosphorIconsStyle.bold), size: 24),
                 ),
               ],
             ),
           ),
-          Expanded(
-            child: TabBarView(
-              controller: _tabController,
+
+          // ── Tab Switcher ─────────────────────────────────────
+          Container(
+            color: AppColors.card,
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            child: Row(
               children: [
-                _EventList(events: friendEvents),
-                _EventList(events: myEvents),
+                _NeoTab(
+                  label: 'Bạn bè',
+                  isSelected: _selectedTab == 0,
+                  onTap: () => setState(() => _selectedTab = 0),
+                ),
+                const SizedBox(width: 10),
+                _NeoTab(
+                  label: 'Của tôi',
+                  isSelected: _selectedTab == 1,
+                  onTap: () => setState(() => _selectedTab = 1),
+                ),
               ],
             ),
+          ),
+
+          // ── Feed List ────────────────────────────────────────
+          Expanded(
+            child: shownEvents.isEmpty
+                ? EmptyStateWidget(
+                    icon: PhosphorIcons.envelope(),
+                    title: 'Chưa có gì ở đây',
+                    subtitle:
+                        'Khi bạn bè fail hoặc đạt milestone, sự kiện sẽ xuất hiện tại đây',
+                  )
+                : ListView.builder(
+                    padding: const EdgeInsets.fromLTRB(16, 20, 16, 32),
+                    itemCount: shownEvents.length,
+                    itemBuilder: (context, index) => Padding(
+                      padding: const EdgeInsets.only(bottom: 16),
+                      child: _EventCard(event: shownEvents[index]),
+                    ),
+                  ),
           ),
         ],
       ),
@@ -97,6 +97,9 @@ class _FeedScreenState extends ConsumerState<FeedScreen>
   }
 }
 
+// ═══════════════════════════════════════════════════════════════
+// Neo Tab Switcher
+// ═══════════════════════════════════════════════════════════════
 class _NeoTab extends StatelessWidget {
   final String label;
   final bool isSelected;
@@ -113,8 +116,10 @@ class _NeoTab extends StatelessWidget {
     return Expanded(
       child: GestureDetector(
         onTap: onTap,
-        child: Container(
-          padding: const EdgeInsets.symmetric(vertical: 10),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 180),
+          curve: Curves.easeOutCubic,
+          padding: const EdgeInsets.symmetric(vertical: 11),
           decoration: BoxDecoration(
             color: isSelected ? AppColors.primary : AppColors.card,
             borderRadius: BorderRadius.circular(AppRadius.small),
@@ -125,7 +130,7 @@ class _NeoTab extends StatelessWidget {
             child: Text(
               label,
               style: AppTheme.body(
-                fontWeight: FontWeight.w800,
+                fontWeight: FontWeight.w900,
                 color: isSelected
                     ? AppColors.primaryForeground
                     : AppColors.foreground,
@@ -138,253 +143,410 @@ class _NeoTab extends StatelessWidget {
   }
 }
 
-class _EventList extends StatelessWidget {
-  final List<AccountabilityEvent> events;
-  const _EventList({required this.events});
-
-  @override
-  Widget build(BuildContext context) {
-    if (events.isEmpty) {
-      return const EmptyStateWidget(
-        emoji: '📰',
-        title: 'Chưa có sự kiện nào',
-        subtitle: 'Khi bạn hoặc bạn bè fail task, events sẽ xuất hiện ở đây',
-      );
-    }
-    return ListView.builder(
-      padding: const EdgeInsets.all(16),
-      itemCount: events.length,
-      itemBuilder: (context, index) => Padding(
-        padding: const EdgeInsets.only(bottom: 12),
-        child: _EventCard(event: events[index]),
-      ),
-    );
-  }
-}
-
+// ═══════════════════════════════════════════════════════════════
+// Event Card
+// ═══════════════════════════════════════════════════════════════
 class _EventCard extends StatelessWidget {
   final AccountabilityEvent event;
   const _EventCard({required this.event});
 
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: () => context.push('/event/${event.id}'),
-      child: NeoCard(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                AppAvatar(
-                  displayName: event.ownerDisplayName ?? '?',
-                  imageUrl: event.ownerAvatarUrl,
-                  radius: 20,
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        event.ownerDisplayName ?? event.ownerUsername ?? '',
-                        style: AppTheme.body(fontWeight: FontWeight.w800),
-                      ),
-                      Text(
-                        _timeAgo(event.createdAt),
-                        style: AppTheme.body(
-                            fontSize: 12, color: AppColors.mutedForeground),
-                      ),
-                    ],
-                  ),
-                ),
-                _eventTypeBadge(),
-              ],
-            ),
-            const SizedBox(height: 12),
-            _buildEventContent(context),
-            if (event.eventType == EventType.failed) ...[
-              const SizedBox(height: 12),
-              _StreakImpact(event: event),
-            ],
-            if (event.reactionSummary.isNotEmpty) ...[
-              const SizedBox(height: 12),
-              _ReactionSummary(reactions: event.reactionSummary),
-            ],
-            const SizedBox(height: 12),
-            Row(
-              children: [
-                _ActionButton(emoji: '👍', label: 'React', onTap: () {}),
-                const SizedBox(width: 16),
-                _ActionButton(
-                  emoji: '💬',
-                  label: '${event.commentCount} bình luận',
-                  onTap: () => context.push('/event/${event.id}'),
-                ),
-              ],
-            ),
-          ],
-        ),
-      ),
-    );
-  }
+  // Per-type accent color for left strip
+  Color get _accent => switch (event.eventType) {
+        EventType.failed => const Color(0xFFEF4444),
+        EventType.lateCompleted => const Color(0xFFF59E0B),
+        EventType.streakMilestone => const Color(0xFF10B981),
+        EventType.successShared => const Color(0xFF64748B),
+      };
 
-  Widget _eventTypeBadge() {
-    final (color, label, icon) = switch (event.eventType) {
-      EventType.failed => (AppColors.destructive, 'Fail', Icons.close),
-      EventType.lateCompleted => (Colors.orange, 'Muộn', Icons.access_time),
-      EventType.streakMilestone => (
-        AppColors.accent,
-        'Milestone',
-        Icons.local_fire_department
-      ),
-      EventType.successShared => (AppColors.primary, 'Thành công', Icons.check),
-    };
-    return StatusBadge(label: label, color: color, icon: icon);
-  }
-
-  Widget _buildEventContent(BuildContext context) {
-    final displayTitle = event.aliasSnapshot ?? event.titleSnapshot;
-    switch (event.eventType) {
-      case EventType.failed:
-        return Container(
-          padding: const EdgeInsets.all(12),
-          decoration: BoxDecoration(
-            color: AppColors.destructive.withValues(alpha: 0.1),
-            borderRadius: BorderRadius.circular(AppRadius.small),
-            border: Border.all(color: AppColors.border, width: 3),
-          ),
-          child: Row(
-            children: [
-              const Text('❌', style: TextStyle(fontSize: 20)),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text('Đã fail "$displayTitle"',
-                        style: AppTheme.body(fontWeight: FontWeight.w800)),
-                    if (event.failedAtSnapshot != null)
-                      Text(
-                        'Hạn: ${DateFormat('HH:mm').format(event.dueAtSnapshot)} • Fail: ${DateFormat('HH:mm').format(event.failedAtSnapshot!)}',
-                        style: AppTheme.body(
-                            fontSize: 12, color: AppColors.mutedForeground),
-                      ),
-                    if (event.lateCompleted)
-                      const StatusBadge(
-                          label: 'Đã hoàn thành muộn',
-                          color: Colors.orange,
-                          icon: Icons.check),
-                    if (event.streakRevived)
-                      const StatusBadge(
-                          label: 'Streak đã revive',
-                          color: Color(0xFFFF6B6B),
-                          icon: Icons.local_fire_department),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        );
-      case EventType.streakMilestone:
-        return Container(
-          padding: const EdgeInsets.all(12),
-          decoration: BoxDecoration(
-            color: AppColors.accent.withValues(alpha: 0.1),
-            borderRadius: BorderRadius.circular(AppRadius.small),
-            border: Border.all(color: AppColors.border, width: 3),
-          ),
-          child: Row(
-            children: [
-              const Text('🔥', style: TextStyle(fontSize: 28)),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text('🔥 ${event.titleSnapshot}',
-                    style: AppTheme.heading(fontSize: 16)),
-              ),
-            ],
-          ),
-        );
-      default:
-        return Text(displayTitle, style: AppTheme.body());
-    }
-  }
-
-  String _timeAgo(DateTime dateTime) {
-    final diff = DateTime.now().difference(dateTime);
+  String _timeAgo(DateTime dt) {
+    final diff = DateTime.now().difference(dt);
     if (diff.inMinutes < 1) return 'Vừa xong';
     if (diff.inMinutes < 60) return '${diff.inMinutes} phút trước';
     if (diff.inHours < 24) return '${diff.inHours} giờ trước';
     if (diff.inDays < 7) return '${diff.inDays} ngày trước';
-    return DateFormat('dd/MM/yyyy').format(dateTime);
+    return DateFormat('dd/MM/yyyy').format(dt);
   }
-}
-
-class _StreakImpact extends StatelessWidget {
-  final AccountabilityEvent event;
-  const _StreakImpact({required this.event});
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      children: [
-        const Text('🔥', style: TextStyle(fontSize: 16)),
-        const SizedBox(width: 4),
-        Text(
-          'Streak: ${event.streakBefore} → ${event.streakAfter}',
-          style: AppTheme.body(
-              fontSize: 13,
-              fontWeight: FontWeight.w800,
-              color: AppColors.destructive),
-        ),
-      ],
-    );
-  }
-}
+    final accent = _accent;
 
-class _ReactionSummary extends StatelessWidget {
-  final Map<ReactionCode, int> reactions;
-  const _ReactionSummary({required this.reactions});
-
-  @override
-  Widget build(BuildContext context) {
-    return Wrap(
-      spacing: 8,
-      children: reactions.entries.map((entry) {
-        final (emoji, label) = switch (entry.key) {
-          ReactionCode.support => ('💪', 'Cố lên'),
-          ReactionCode.empathy => ('❤️', 'Đồng cảm'),
-          ReactionCode.watching => ('👀', 'Theo dõi'),
-        };
-        return ReactionButton(
-            emoji: emoji, label: label, count: entry.value, onTap: () {});
-      }).toList(),
-    );
-  }
-}
-
-class _ActionButton extends StatelessWidget {
-  final String emoji;
-  final String label;
-  final VoidCallback onTap;
-  const _ActionButton(
-      {required this.emoji, required this.label, required this.onTap});
-
-  @override
-  Widget build(BuildContext context) {
     return GestureDetector(
-      onTap: onTap,
+      onTap: () => context.push('/event/${event.id}'),
+      child: NeoCard(
+        padding: EdgeInsets.zero,
+        shadow: AppShadows.medium(),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(AppRadius.base - 4),
+          child: IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                // Left accent bar — solid
+                Container(
+                  width: 5,
+                  color: accent,
+                ),
+
+                // Card body
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.all(14),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                    // Author row
+                    Row(
+                      children: [
+                        AppAvatar(
+                          displayName: event.ownerDisplayName ?? '?',
+                          imageUrl: event.ownerAvatarUrl,
+                          radius: 20,
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                event.ownerDisplayName ??
+                                    event.ownerUsername ??
+                                    '',
+                                style: AppTheme.body(
+                                    fontWeight: FontWeight.w900),
+                              ),
+                              if (event.ownerUsername != null)
+                                Text(
+                                  '@${event.ownerUsername}',
+                                  style: AppTheme.body(
+                                    fontSize: 12,
+                                    color: AppColors.mutedForeground,
+                                  ),
+                                ),
+                            ],
+                          ),
+                        ),
+                        // Time
+                        Text(
+                          _timeAgo(event.createdAt),
+                          style: AppTheme.body(
+                            fontSize: 11,
+                            color: AppColors.mutedForeground,
+                          ),
+                        ),
+                      ],
+                    ),
+
+                    const SizedBox(height: 12),
+
+                    // Event content block
+                    _ContentBlock(event: event),
+
+                    const SizedBox(height: 12),
+
+                    // Divider
+                    Container(
+                      height: 2,
+                      color: AppColors.border.withValues(alpha: 0.15),
+                    ),
+
+                    const SizedBox(height: 10),
+
+                    // Action row
+                    _ActionRow(event: event),
+                  ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════
+// Event Content Block — card bg + left border accent
+// ═══════════════════════════════════════════════════════════════
+class _ContentBlock extends StatelessWidget {
+  final AccountabilityEvent event;
+
+  const _ContentBlock({required this.event});
+
+  @override
+  Widget build(BuildContext context) {
+    final displayTitle = event.aliasSnapshot ?? event.titleSnapshot;
+
+    return Container(
+        decoration: BoxDecoration(
+          color: AppColors.muted,
+          borderRadius: BorderRadius.circular(AppRadius.small),
+        ),
+        width: double.infinity,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+          child: switch (event.eventType) {
+            EventType.failed => Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            '"$displayTitle"',
+                            style: AppTheme.body(
+                              fontWeight: FontWeight.w900,
+                              color: AppColors.foreground,
+                            ),
+                          ),
+                          if (event.failedAtSnapshot != null) ...[
+                            const SizedBox(height: 4),
+                            Text(
+                              'Hạn: ${DateFormat('HH:mm').format(event.dueAtSnapshot)}  •  Fail lúc: ${DateFormat('HH:mm').format(event.failedAtSnapshot!)}',
+                              style: AppTheme.body(
+                                fontSize: 12,
+                                color: AppColors.mutedForeground,
+                              ),
+                            ),
+                          ],
+                          if (event.lateCompleted) ...[
+                            const SizedBox(height: 6),
+                            _InlineBadge(
+                              icon: PhosphorIcons.alarm(),
+                              label: 'Đã hoàn thành muộn',
+                              bg: AppColors.secondary,
+                              fg: AppColors.foreground,
+                            ),
+                          ],
+                          if (event.streakRevived) ...[
+                            const SizedBox(height: 4),
+                            _InlineBadge(
+                              icon: PhosphorIcons.arrowCounterClockwise(),
+                              label: 'Streak đã revive',
+                              bg: AppColors.accent,
+                              fg: AppColors.primaryForeground,
+                            ),
+                          ],
+                        ],
+                      ),
+            EventType.lateCompleted => Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            '"$displayTitle"',
+                            style: AppTheme.body(
+                              fontWeight: FontWeight.w900,
+                              color: AppColors.foreground,
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            'Hoàn thành muộn ${DateFormat('HH:mm').format(event.dueAtSnapshot)}',
+                            style: AppTheme.body(
+                              fontSize: 12,
+                              color: AppColors.mutedForeground,
+                            ),
+                          ),
+                        ],
+                      ),
+            EventType.streakMilestone => Row(
+                        children: [
+                          PhosphorIcon(
+                            PhosphorIcons.fire(PhosphorIconsStyle.fill),
+                            size: 30,
+                            color: const Color(0xFFF59E0B),
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  'Đạt ${event.streakAfter} ngày liên tiếp!',
+                                  style: AppTheme.heading(
+                                      fontSize: 17,
+                                      color: AppColors.foreground),
+                                ),
+                                Text(
+                                  event.titleSnapshot,
+                                  style: AppTheme.body(
+                                    fontSize: 13,
+                                    color: AppColors.mutedForeground,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+            EventType.successShared => Row(
+                        children: [
+                          PhosphorIcon(
+                            PhosphorIcons.checkCircle(PhosphorIconsStyle.fill),
+                            size: 26,
+                            color: AppColors.primary,
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Text(
+                              '"$displayTitle"',
+                              style: AppTheme.body(
+                                fontWeight: FontWeight.w900,
+                                color: AppColors.foreground,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                  },
+        ),
+      );
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════
+// Inline badge (inside content block)
+// ═══════════════════════════════════════════════════════════════
+class _InlineBadge extends StatelessWidget {
+  final PhosphorIconData icon;
+  final String label;
+  final Color bg;
+  final Color fg;
+
+  const _InlineBadge({
+    required this.icon,
+    required this.label,
+    required this.bg,
+    required this.fg,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: BorderRadius.circular(100),
+        border: Border.all(color: AppColors.border, width: 2),
+      ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(emoji, style: const TextStyle(fontSize: 16)),
-          const SizedBox(width: 4),
+          PhosphorIcon(icon, size: 16),
+          const SizedBox(width: 5),
           Text(label,
               style: AppTheme.body(
-                  fontSize: 13, color: AppColors.mutedForeground)),
+                  fontSize: 12, fontWeight: FontWeight.w900, color: fg)),
         ],
       ),
+    );
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════
+// Action Row — react + comment, chevron to detail
+// ═══════════════════════════════════════════════════════════════
+class _ActionRow extends StatelessWidget {
+  final AccountabilityEvent event;
+  const _ActionRow({required this.event});
+
+  @override
+  Widget build(BuildContext context) {
+    final totalReactions =
+        event.reactionSummary.values.fold(0, (a, b) => a + b);
+
+    return Row(
+      children: [
+        // React
+        GestureDetector(
+          onTap: () {},
+          child: Container(
+            padding:
+                const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+            decoration: BoxDecoration(
+              color: AppColors.muted,
+              borderRadius: BorderRadius.circular(100),
+              border:
+                  Border.all(color: AppColors.border, width: 2),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                PhosphorIcon(
+                  PhosphorIcons.smiley(PhosphorIconsStyle.bold),
+                  size: 17,
+                  color: AppColors.foreground,
+                ),
+                if (totalReactions > 0) ...
+                  [
+                    const SizedBox(width: 5),
+                    Text(
+                      '$totalReactions',
+                      style: AppTheme.body(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w900,
+                        color: AppColors.foreground,
+                      ),
+                    ),
+                  ],
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(width: 8),
+        // Comment
+        GestureDetector(
+          onTap: () => context.push('/event/${event.id}'),
+          child: Container(
+            padding:
+                const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+            decoration: BoxDecoration(
+              color: AppColors.muted,
+              borderRadius: BorderRadius.circular(100),
+              border:
+                  Border.all(color: AppColors.border, width: 2),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                PhosphorIcon(
+                  PhosphorIcons.chatCircle(PhosphorIconsStyle.bold),
+                  size: 17,
+                  color: AppColors.foreground,
+                ),
+                const SizedBox(width: 5),
+                Text(
+                  event.commentCount > 0
+                      ? '${event.commentCount}'
+                      : 'Bình luận',
+                  style: AppTheme.body(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w900,
+                    color: AppColors.foreground,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+        const Spacer(),
+        // Chevron to detail — card is tappable but this gives explicit affordance
+        GestureDetector(
+          onTap: () => context.push('/event/${event.id}'),
+          child: Container(
+            padding: const EdgeInsets.all(7),
+            decoration: BoxDecoration(
+              color: AppColors.muted,
+              shape: BoxShape.circle,
+              border: Border.all(color: AppColors.border, width: 2),
+            ),
+            child: PhosphorIcon(
+              PhosphorIcons.caretRight(PhosphorIconsStyle.bold),
+              size: 14,
+              color: AppColors.foreground,
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
 import '../../../core/theme.dart';
 import '../../../core/widgets.dart';
 
@@ -11,7 +12,20 @@ class DiscoverScreen extends StatelessWidget {
       backgroundColor: AppColors.background,
       body: CustomScrollView(
         slivers: [
-          // ── Search Header ──
+          // ── Header ──
+          SliverToBoxAdapter(
+            child: Container(
+              padding: EdgeInsets.fromLTRB(
+                  16, MediaQuery.of(context).padding.top + 12, 16, 14),
+              decoration: const BoxDecoration(
+                color: AppColors.card,
+                border: Border(
+                    bottom: BorderSide(color: AppColors.border, width: 4)),
+              ),
+              child: Text('Khám phá', style: AppTheme.heading(fontSize: 24)),
+            ),
+          ),
+          // ── Search Bar ──
           SliverToBoxAdapter(child: _SearchHeader()),
           // ── Body ──
           SliverPadding(
@@ -23,7 +37,7 @@ class DiscoverScreen extends StatelessWidget {
                 // Hot Right Now
                 SectionHeader(
                   title: 'Hot Right Now',
-                  emoji: '🔥',
+                  icon: PhosphorIcons.flame(),
                   trailing: Text(
                     'View all',
                     style: AppTheme.body(
@@ -35,7 +49,7 @@ class DiscoverScreen extends StatelessWidget {
                 ),
                 _HotRightNowCard(),
                 const SizedBox(height: 32),
-                const SectionHeader(title: 'Curated Mix', emoji: '🪄'),
+                SectionHeader(title: 'Curated Mix', icon: PhosphorIcons.magicWand()),
               ]),
             ),
           ),
@@ -45,7 +59,7 @@ class DiscoverScreen extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(24, 32, 24, 100),
             sliver: SliverList(
               delegate: SliverChildListDelegate([
-                const SectionHeader(title: 'Browse Everything', emoji: '👀'),
+                SectionHeader(title: 'Browse Everything', icon: PhosphorIcons.eye()),
                 _BrowseGrid(),
               ]),
             ),
@@ -63,18 +77,9 @@ class _SearchHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: EdgeInsets.only(
-        top: MediaQuery.of(context).padding.top + 12,
-        bottom: 24,
-        left: 24,
-        right: 24,
-      ),
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
       decoration: const BoxDecoration(
-        color: AppColors.background,
-        border: Border(
-          bottom: BorderSide(color: AppColors.border, width: 4),
-        ),
-        boxShadow: [BoxShadow(color: AppColors.border, offset: Offset(0, 4))],
+        color: AppColors.card,
       ),
       child: Container(
         decoration: BoxDecoration(
@@ -85,9 +90,9 @@ class _SearchHeader extends StatelessWidget {
         ),
         child: Row(
           children: [
-            const Padding(
-              padding: EdgeInsets.only(left: 16),
-              child: Text('🔍', style: TextStyle(fontSize: 24)),
+            Padding(
+              padding: const EdgeInsets.only(left: 16),
+              child: PhosphorIcon(PhosphorIcons.magnifyingGlass(PhosphorIconsStyle.bold), size: 24),
             ),
             Expanded(
               child: TextField(
@@ -200,8 +205,8 @@ class _HotRightNowCard extends StatelessWidget {
                 border: Border.all(color: AppColors.border, width: 4),
                 boxShadow: AppShadows.small(),
               ),
-              child: const Center(
-                child: Icon(Icons.bookmark_border, size: 24),
+              child: Center(
+                child: PhosphorIcon(PhosphorIcons.bookmarkSimple(PhosphorIconsStyle.bold), size: 26),
               ),
             ),
           ],

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../data/providers.dart';
@@ -19,12 +20,12 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   String _selectedStyle = 'selected_friends';
 
   final _goals = [
-    {'emoji': '💪', 'label': 'Sức khỏe', 'value': 'health'},
-    {'emoji': '📚', 'label': 'Học tập', 'value': 'learning'},
-    {'emoji': '💼', 'label': 'Công việc', 'value': 'work'},
-    {'emoji': '📖', 'label': 'Đọc sách', 'value': 'reading'},
-    {'emoji': '🏃', 'label': 'Thể dục', 'value': 'fitness'},
-    {'emoji': '🎨', 'label': 'Sáng tạo', 'value': 'creative'},
+    (icon: PhosphorIcons.barbell(), label: 'Sức khỏe', value: 'health'),
+    (icon: PhosphorIcons.bookOpen(), label: 'Học tập', value: 'learning'),
+    (icon: PhosphorIcons.briefcase(), label: 'Công việc', value: 'work'),
+    (icon: PhosphorIcons.book(), label: 'Đọc sách', value: 'reading'),
+    (icon: PhosphorIcons.personSimpleRun(), label: 'Thể dục', value: 'fitness'),
+    (icon: PhosphorIcons.palette(), label: 'Sáng tạo', value: 'creative'),
   ];
 
   @override
@@ -137,7 +138,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const Text('🔥', style: TextStyle(fontSize: 100)),
+          PhosphorIcon(PhosphorIcons.flame(), size: 100, color: AppColors.accent),
           const SizedBox(height: 32),
           Text(
             'Chào mừng đến\nSocial Todo!',
@@ -157,17 +158,17 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              NeoChip(label: 'Todo', emoji: '✅'),
+              NeoChip(label: 'Todo', icon: PhosphorIcons.checkCircle()),
               const SizedBox(width: 8),
               NeoChip(
                   label: 'Social',
-                  emoji: '👥',
+                  icon: PhosphorIcons.usersThree(),
                   color: AppColors.secondary,
                   textColor: AppColors.secondaryForeground),
               const SizedBox(width: 8),
               NeoChip(
                   label: 'Streak',
-                  emoji: '🔥',
+                  icon: PhosphorIcons.flame(),
                   color: AppColors.accent,
                   textColor: AppColors.primaryForeground),
             ],
@@ -204,13 +205,13 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
               itemBuilder: (context, i) {
                 final goal = _goals[i];
                 final isSelected =
-                    _selectedGoal == goal['value'];
+                    _selectedGoal == goal.value;
                 return _GoalCard(
-                  emoji: goal['emoji'] as String,
-                  label: goal['label'] as String,
+                  icon: goal.icon,
+                  label: goal.label,
                   isSelected: isSelected,
                   onTap: () => setState(() =>
-                      _selectedGoal = goal['value'] as String),
+                      _selectedGoal = goal.value),
                 );
               },
             ),
@@ -235,7 +236,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                   AppTheme.body(color: AppColors.mutedForeground)),
           const SizedBox(height: 24),
           _StyleOption(
-            emoji: '🔒',
+            icon: PhosphorIcons.lock(),
             title: 'Riêng tư',
             subtitle:
                 'Chỉ mình bạn thấy, không thông báo ai',
@@ -245,7 +246,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
           ),
           const SizedBox(height: 12),
           _StyleOption(
-            emoji: '👥',
+            icon: PhosphorIcons.usersThree(),
             title: 'Bạn bè được chọn',
             subtitle:
                 'Chỉ những bạn bè bạn chọn mới thấy khi bạn fail',
@@ -256,7 +257,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
           ),
           const SizedBox(height: 12),
           _StyleOption(
-            emoji: '🌍',
+            icon: PhosphorIcons.globe(),
             title: 'Tất cả bạn bè',
             subtitle:
                 'Toàn bộ bạn bè sẽ thấy khi bạn fail',
@@ -271,13 +272,13 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
 }
 
 class _GoalCard extends StatelessWidget {
-  final String emoji;
+  final PhosphorIconData icon;
   final String label;
   final bool isSelected;
   final VoidCallback onTap;
 
   const _GoalCard({
-    required this.emoji,
+    required this.icon,
     required this.label,
     required this.isSelected,
     required this.onTap,
@@ -296,7 +297,7 @@ class _GoalCard extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Text(emoji, style: const TextStyle(fontSize: 32)),
+            PhosphorIcon(icon, size: 32),
             const SizedBox(height: 8),
             Text(
               label,
@@ -316,7 +317,7 @@ class _GoalCard extends StatelessWidget {
 }
 
 class _StyleOption extends StatelessWidget {
-  final String emoji;
+  final PhosphorIconData icon;
   final String title;
   final String subtitle;
   final bool isSelected;
@@ -324,7 +325,7 @@ class _StyleOption extends StatelessWidget {
   final bool recommended;
 
   const _StyleOption({
-    required this.emoji,
+    required this.icon,
     required this.title,
     required this.subtitle,
     required this.isSelected,
@@ -345,7 +346,7 @@ class _StyleOption extends StatelessWidget {
         shadow: isSelected ? AppShadows.medium() : AppShadows.small(),
         child: Row(
           children: [
-            Text(emoji, style: const TextStyle(fontSize: 28)),
+            PhosphorIcon(icon, size: 28),
             const SizedBox(width: 16),
             Expanded(
               child: Column(
@@ -391,7 +392,7 @@ class _StyleOption extends StatelessWidget {
               ),
             ),
             if (isSelected)
-              const Text('✅', style: TextStyle(fontSize: 22)),
+              PhosphorIcon(PhosphorIcons.checkCircle(PhosphorIconsStyle.bold), size: 24, color: AppColors.primary),
           ],
         ),
       ),

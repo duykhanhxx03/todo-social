@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
@@ -21,10 +22,10 @@ class EventDetailScreen extends ConsumerWidget {
         backgroundColor: AppColors.background,
         body: Column(
           children: [
-            _NeoHeader(context, title: 'Chi tiết Event', showBack: true),
-            const Expanded(
+            _buildHeader(context),
+            Expanded(
               child: EmptyStateWidget(
-                emoji: '❓',
+                icon: PhosphorIcons.question(),
                 title: 'Không tìm thấy sự kiện',
               ),
             ),
@@ -37,162 +38,38 @@ class EventDetailScreen extends ConsumerWidget {
       backgroundColor: AppColors.background,
       body: Column(
         children: [
-          _NeoHeader(context, title: 'Chi tiết Event', showBack: true),
+          _buildHeader(context),
           Expanded(
             child: ListView(
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.fromLTRB(16, 20, 16, 32),
               children: [
-                NeoCard(
-                  padding: const EdgeInsets.all(20),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          AppAvatar(
-                            displayName: event.ownerDisplayName ?? '?',
-                            imageUrl: event.ownerAvatarUrl,
-                            radius: 24,
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(event.ownerDisplayName ?? '',
-                                    style: AppTheme.body(
-                                        fontWeight: FontWeight.w800,
-                                        fontSize: 16)),
-                                Text('@${event.ownerUsername ?? ''}',
-                                    style: AppTheme.body(
-                                        fontSize: 13,
-                                        color: AppColors.mutedForeground)),
-                              ],
-                            ),
-                          ),
-                          Text(
-                            DateFormat('dd/MM HH:mm').format(event.createdAt),
-                            style: AppTheme.body(
-                                fontSize: 12, color: AppColors.mutedForeground),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 20),
-                      if (event.eventType == EventType.failed) ...[
-                        Container(
-                          width: double.infinity,
-                          padding: const EdgeInsets.all(16),
-                          decoration: BoxDecoration(
-                            color:
-                                AppColors.destructive.withValues(alpha: 0.1),
-                            borderRadius:
-                                BorderRadius.circular(AppRadius.small),
-                            border: Border.all(
-                                color: AppColors.border, width: 3),
-                          ),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Row(
-                                children: [
-                                  const Text('❌',
-                                      style: TextStyle(fontSize: 20)),
-                                  const SizedBox(width: 8),
-                                  Text('Task thất bại',
-                                      style: AppTheme.heading(
-                                          fontSize: 16,
-                                          color: AppColors.destructive)),
-                                ],
-                              ),
-                              const SizedBox(height: 12),
-                              Text(
-                                event.aliasSnapshot ?? event.titleSnapshot,
-                                style: AppTheme.heading(fontSize: 18),
-                              ),
-                              const SizedBox(height: 8),
-                              Text(
-                                'Hạn: ${DateFormat('HH:mm dd/MM').format(event.dueAtSnapshot)}',
-                                style: AppTheme.body(
-                                    color: AppColors.mutedForeground),
-                              ),
-                              if (event.failedAtSnapshot != null)
-                                Text(
-                                  'Fail lúc: ${DateFormat('HH:mm dd/MM').format(event.failedAtSnapshot!)}',
-                                  style: AppTheme.body(
-                                      color: AppColors.destructive),
-                                ),
-                            ],
-                          ),
-                        ),
-                      ],
-                      if (event.eventType == EventType.streakMilestone) ...[
-                        Container(
-                          width: double.infinity,
-                          padding: const EdgeInsets.all(16),
-                          decoration: BoxDecoration(
-                            color: AppColors.accent.withValues(alpha: 0.1),
-                            borderRadius:
-                                BorderRadius.circular(AppRadius.small),
-                            border: Border.all(
-                                color: AppColors.border, width: 3),
-                          ),
-                          child: Column(
-                            children: [
-                              const Text('🔥',
-                                  style: TextStyle(fontSize: 48)),
-                              const SizedBox(height: 8),
-                              Text(event.titleSnapshot,
-                                  style: AppTheme.heading(fontSize: 20)),
-                            ],
-                          ),
-                        ),
-                      ],
-                      const SizedBox(height: 16),
-                      Row(
-                        children: [
-                          const Text('🔥', style: TextStyle(fontSize: 18)),
-                          const SizedBox(width: 4),
-                          Text(
-                            'Streak: ${event.streakBefore} → ${event.streakAfter}',
-                            style: AppTheme.body(fontWeight: FontWeight.w800),
-                          ),
-                          if (event.streakRevived) ...[
-                            const SizedBox(width: 8),
-                            const StatusBadge(
-                                label: 'Revived',
-                                color: Color(0xFFFF6B6B)),
-                          ],
-                          if (event.lateCompleted) ...[
-                            const SizedBox(width: 8),
-                            const StatusBadge(
-                                label: 'Hoàn thành muộn',
-                                color: Colors.orange),
-                          ],
-                        ],
-                      ),
-                    ],
-                  ),
+                _AuthorRow(event: event),
+                const SizedBox(height: 16),
+                _TaskBlock(event: event),
+                const SizedBox(height: 24),
+                SectionHeader(
+                  title: 'Reactions',
+                  icon: PhosphorIcons.smiley(),
                 ),
-                const SizedBox(height: 20),
-                SectionHeader(title: 'Reactions', emoji: '💬'),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
+                const SizedBox(height: 10),
+                Row(
                   children: [
                     ReactionButton(
-                      emoji: '💪',
+                      icon: PhosphorIcons.barbell(),
                       label: 'Cố lên',
                       count: event.reactionSummary[ReactionCode.support] ?? 0,
                       onTap: () {},
                     ),
+                    const SizedBox(width: 8),
                     ReactionButton(
-                      emoji: '❤️',
+                      icon: PhosphorIcons.heart(),
                       label: 'Đồng cảm',
                       count: event.reactionSummary[ReactionCode.empathy] ?? 0,
                       onTap: () {},
                     ),
+                    const SizedBox(width: 8),
                     ReactionButton(
-                      emoji: '👀',
+                      icon: PhosphorIcons.eye(),
                       label: 'Theo dõi',
                       count: event.reactionSummary[ReactionCode.watching] ?? 0,
                       onTap: () {},
@@ -201,31 +78,34 @@ class EventDetailScreen extends ConsumerWidget {
                 ),
                 const SizedBox(height: 24),
                 SectionHeader(
-                    title: 'Bình luận (${event.commentCount})', emoji: '📝'),
-                _CommentItem(
+                  title: 'Bình luận (${event.commentCount})',
+                  icon: PhosphorIcons.chatCircle(),
+                ),
+                const SizedBox(height: 10),
+                const _CommentItem(
                   displayName: 'Minh Trần',
-                  content: 'Cố lên bạn! Mai lại phấn đấu 💪',
+                  content: 'Cố lên bạn! Mai lại phấn đấu nhé',
                   timeAgo: '2 giờ trước',
                 ),
-                _CommentItem(
+                const _CommentItem(
                   displayName: 'Hương Lê',
-                  content: 'Tôi cũng gần fail hôm nay, hiểu cảm giác 😅',
+                  content: 'Tôi cũng gần fail hôm nay, hiểu cảm giác',
                   timeAgo: '1 giờ trước',
                 ),
                 const SizedBox(height: 16),
                 Row(
                   children: [
-                    Expanded(
-                      child: NeoTextField(
-                        hintText: 'Viết bình luận...',
-                      ),
-                    ),
+                    const Expanded(child: NeoTextField(hintText: 'Viết bình luận...')),
                     const SizedBox(width: 8),
                     NeoIconButton(
+                      size: 44,
                       onTap: () {},
                       color: AppColors.primary,
-                      child: const Text('📤',
-                          style: TextStyle(fontSize: 20)),
+                      child: PhosphorIcon(
+                        PhosphorIcons.paperPlaneTilt(PhosphorIconsStyle.bold),
+                        size: 20,
+                        color: AppColors.primaryForeground,
+                      ),
                     ),
                   ],
                 ),
@@ -237,36 +117,272 @@ class EventDetailScreen extends ConsumerWidget {
     );
   }
 
-  Widget _NeoHeader(BuildContext context,
-      {required String title, bool showBack = false}) {
+  Widget _buildHeader(BuildContext context) {
     return Container(
       padding: EdgeInsets.fromLTRB(
-          20, MediaQuery.of(context).padding.top + 12, 20, 16),
+          16, MediaQuery.of(context).padding.top + 12, 16, 14),
       decoration: const BoxDecoration(
         color: AppColors.card,
-        border:
-            Border(bottom: BorderSide(color: AppColors.border, width: 4)),
+        border: Border(bottom: BorderSide(color: AppColors.border, width: 4)),
       ),
       child: Row(
         children: [
-          if (showBack) ...[
-            NeoIconButton(
-              size: 40,
-              onTap: () => context.pop(),
-              child: const Text('←',
-                  style: TextStyle(
-                      fontSize: 20, fontWeight: FontWeight.bold)),
-            ),
-            const SizedBox(width: 12),
-          ],
+          NeoIconButton(
+            size: 44,
+            onTap: () => context.pop(),
+            child: PhosphorIcon(
+                PhosphorIcons.arrowLeft(PhosphorIconsStyle.bold), size: 22),
+          ),
+          const SizedBox(width: 12),
           Expanded(
-              child: Text(title, style: AppTheme.heading(fontSize: 24))),
+            child: Text('Chi tiết', style: AppTheme.heading(fontSize: 24)),
+          ),
         ],
       ),
     );
   }
 }
 
+// ═══════════════════════════════════════════════════════════════
+// Author row
+// ═══════════════════════════════════════════════════════════════
+class _AuthorRow extends StatelessWidget {
+  final AccountabilityEvent event;
+  const _AuthorRow({required this.event});
+
+  String _timeAgo(DateTime dt) {
+    final diff = DateTime.now().difference(dt);
+    if (diff.inMinutes < 1) return 'Vừa xong';
+    if (diff.inMinutes < 60) return '${diff.inMinutes} phút trước';
+    if (diff.inHours < 24) return '${diff.inHours} giờ trước';
+    if (diff.inDays < 7) return '${diff.inDays} ngày trước';
+    return DateFormat('dd/MM/yyyy').format(dt);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        AppAvatar(
+          displayName: event.ownerDisplayName ?? '?',
+          imageUrl: event.ownerAvatarUrl,
+          radius: 22,
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                event.ownerDisplayName ?? event.ownerUsername ?? '',
+                style: AppTheme.body(fontWeight: FontWeight.w900),
+              ),
+              if (event.ownerUsername != null)
+                Text(
+                  '@${event.ownerUsername}',
+                  style: AppTheme.body(
+                      fontSize: 12, color: AppColors.mutedForeground),
+                ),
+            ],
+          ),
+        ),
+        Text(
+          _timeAgo(event.createdAt),
+          style: AppTheme.body(fontSize: 12, color: AppColors.mutedForeground),
+        ),
+      ],
+    );
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════
+// Task content block
+// ═══════════════════════════════════════════════════════════════
+class _TaskBlock extends StatelessWidget {
+  final AccountabilityEvent event;
+  const _TaskBlock({required this.event});
+
+  Color get _accent => switch (event.eventType) {
+        EventType.failed => AppColors.destructive,
+        EventType.lateCompleted => AppColors.secondary,
+        EventType.streakMilestone => AppColors.primary,
+        EventType.successShared => const Color(0xFF64748B),
+      };
+
+  PhosphorIconData get _typeIcon => switch (event.eventType) {
+        EventType.failed =>
+          PhosphorIcons.xCircle(PhosphorIconsStyle.bold),
+        EventType.lateCompleted =>
+          PhosphorIcons.clockCounterClockwise(PhosphorIconsStyle.bold),
+        EventType.streakMilestone =>
+          PhosphorIcons.fire(PhosphorIconsStyle.fill),
+        EventType.successShared =>
+          PhosphorIcons.checkCircle(PhosphorIconsStyle.fill),
+      };
+
+  String get _typeLabel => switch (event.eventType) {
+        EventType.failed => 'Đã fail',
+        EventType.lateCompleted => 'Hoàn thành muộn',
+        EventType.streakMilestone => 'Streak milestone',
+        EventType.successShared => 'Hoàn thành',
+      };
+
+  @override
+  Widget build(BuildContext context) {
+    final displayTitle = event.aliasSnapshot ?? event.titleSnapshot;
+    final accent = _accent;
+
+    return Container(
+      decoration: BoxDecoration(
+        color: AppColors.card,
+        borderRadius: BorderRadius.circular(AppRadius.base),
+        border: Border.all(color: AppColors.border, width: 3),
+        boxShadow: AppShadows.medium(),
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(AppRadius.base - 3),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // Colored type header
+            Container(
+              color: accent,
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+              child: Row(
+                children: [
+                  PhosphorIcon(_typeIcon, size: 18, color: Colors.white),
+                  const SizedBox(width: 8),
+                  Text(
+                    _typeLabel,
+                    style: AppTheme.body(
+                        fontWeight: FontWeight.w900, color: Colors.white),
+                  ),
+                ],
+              ),
+            ),
+            // Task content
+            Padding(
+              padding: const EdgeInsets.all(16),
+              child: _buildContent(displayTitle),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildContent(String displayTitle) {
+    switch (event.eventType) {
+      case EventType.failed:
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(displayTitle, style: AppTheme.heading(fontSize: 18)),
+            const SizedBox(height: 8),
+            _InfoRow(
+              icon: PhosphorIcons.clock(PhosphorIconsStyle.bold),
+              label: 'Hạn',
+              value: DateFormat('HH:mm, dd/MM').format(event.dueAtSnapshot),
+              color: AppColors.mutedForeground,
+            ),
+            if (event.failedAtSnapshot != null) ...[
+              const SizedBox(height: 4),
+              _InfoRow(
+                icon: PhosphorIcons.xCircle(PhosphorIconsStyle.bold),
+                label: 'Fail lúc',
+                value: DateFormat('HH:mm, dd/MM').format(event.failedAtSnapshot!),
+                color: AppColors.destructive,
+              ),
+            ],
+          ],
+        );
+      case EventType.lateCompleted:
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(displayTitle, style: AppTheme.heading(fontSize: 18)),
+            const SizedBox(height: 8),
+            _InfoRow(
+              icon: PhosphorIcons.clock(PhosphorIconsStyle.bold),
+              label: 'Hạn',
+              value: DateFormat('HH:mm, dd/MM').format(event.dueAtSnapshot),
+              color: AppColors.mutedForeground,
+            ),
+          ],
+        );
+      case EventType.streakMilestone:
+        return Row(
+          children: [
+            PhosphorIcon(
+              PhosphorIcons.fire(PhosphorIconsStyle.fill),
+              size: 40,
+              color: AppColors.secondary,
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    '${event.streakAfter} ngày liên tiếp!',
+                    style: AppTheme.heading(fontSize: 20),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    event.titleSnapshot,
+                    style: AppTheme.body(color: AppColors.mutedForeground),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        );
+      case EventType.successShared:
+        return Text(displayTitle, style: AppTheme.heading(fontSize: 18));
+    }
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════
+// Info row helper
+// ═══════════════════════════════════════════════════════════════
+class _InfoRow extends StatelessWidget {
+  final PhosphorIconData icon;
+  final String label;
+  final String value;
+  final Color color;
+
+  const _InfoRow({
+    required this.icon,
+    required this.label,
+    required this.value,
+    required this.color,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        PhosphorIcon(icon, size: 14, color: color),
+        const SizedBox(width: 5),
+        Text(
+          '$label: ',
+          style: AppTheme.body(
+              fontSize: 13, color: color, fontWeight: FontWeight.w700),
+        ),
+        Text(
+          value,
+          style: AppTheme.body(
+              fontSize: 13, color: color, fontWeight: FontWeight.w900),
+        ),
+      ],
+    );
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════
+// Comment item
+// ═══════════════════════════════════════════════════════════════
 class _CommentItem extends StatelessWidget {
   final String displayName;
   final String content;
@@ -281,39 +397,48 @@ class _CommentItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: NeoCard(
-        padding: const EdgeInsets.all(12),
-        borderWidth: 3,
-        shadow: AppShadows.small(),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            AppAvatar(displayName: displayName, radius: 16),
-            const SizedBox(width: 10),
-            Expanded(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          AppAvatar(displayName: displayName, radius: 16),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Container(
+              padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+              decoration: BoxDecoration(
+                color: AppColors.muted,
+                borderRadius: BorderRadius.circular(AppRadius.small),
+                border: Border.all(
+                    color: AppColors.border.withValues(alpha: 0.3),
+                    width: 1.5),
+              ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Row(
                     children: [
-                      Text(displayName,
-                          style: AppTheme.body(
-                              fontWeight: FontWeight.w800, fontSize: 13)),
+                      Text(
+                        displayName,
+                        style: AppTheme.body(
+                            fontWeight: FontWeight.w900, fontSize: 13),
+                      ),
                       const SizedBox(width: 8),
-                      Text(timeAgo,
-                          style: AppTheme.body(
-                              fontSize: 11,
-                              color: AppColors.mutedForeground)),
+                      Text(
+                        timeAgo,
+                        style: AppTheme.body(
+                            fontSize: 11,
+                            color: AppColors.mutedForeground),
+                      ),
                     ],
                   ),
-                  const SizedBox(height: 2),
+                  const SizedBox(height: 3),
                   Text(content, style: AppTheme.body(fontSize: 14)),
                 ],
               ),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

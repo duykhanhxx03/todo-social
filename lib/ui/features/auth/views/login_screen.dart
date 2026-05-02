@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
 import '../../../../data/providers.dart';
 import '../../../core/theme.dart';
 import '../../../core/widgets.dart';
@@ -51,9 +52,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 const SizedBox(height: 60),
-                const Text('🔥',
-                    style: TextStyle(fontSize: 72),
-                    textAlign: TextAlign.center),
+                PhosphorIcon(
+                    PhosphorIcons.fire(PhosphorIconsStyle.fill),
+                    size: 72,
+                    color: AppColors.accent),
                 const SizedBox(height: 16),
                 Text(
                   'Social Todo',
@@ -73,9 +75,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   labelText: 'Email',
                   hintText: 'Nhập email của bạn',
                   keyboardType: TextInputType.emailAddress,
-                  prefixIcon: const Padding(
-                    padding: EdgeInsets.only(left: 12, right: 4),
-                    child: Text('📧', style: TextStyle(fontSize: 18)),
+                  prefixIcon: SizedBox(
+                    width: 48,
+                    child: Center(child: PhosphorIcon(PhosphorIcons.envelope(PhosphorIconsStyle.bold), size: 22)),
                   ),
                   validator: (v) {
                     if (v == null || v.isEmpty) return 'Vui lòng nhập email';
@@ -89,18 +91,21 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   labelText: 'Mật khẩu',
                   hintText: 'Nhập mật khẩu',
                   obscureText: _obscurePassword,
-                  prefixIcon: const Padding(
-                    padding: EdgeInsets.only(left: 12, right: 4),
-                    child: Text('🔑', style: TextStyle(fontSize: 18)),
+                  prefixIcon: SizedBox(
+                    width: 48,
+                    child: Center(child: PhosphorIcon(PhosphorIcons.key(PhosphorIconsStyle.bold), size: 22)),
                   ),
                   suffixIcon: GestureDetector(
                     onTap: () =>
                         setState(() => _obscurePassword = !_obscurePassword),
                     child: Padding(
                       padding: const EdgeInsets.only(right: 12),
-                      child: Text(
-                        _obscurePassword ? '👁️' : '🙈',
-                        style: const TextStyle(fontSize: 18),
+                      child: PhosphorIcon(
+                        _obscurePassword
+                            ? PhosphorIcons.eye(PhosphorIconsStyle.bold)
+                            : PhosphorIcons.eyeSlash(PhosphorIconsStyle.bold),
+                        size: 22,
+                        color: AppColors.mutedForeground,
                       ),
                     ),
                   ),
@@ -115,11 +120,18 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 Align(
                   alignment: Alignment.centerRight,
                   child: GestureDetector(
-                    onTap: () {},
-                    child: Text('Quên mật khẩu?',
-                        style: AppTheme.body(
-                            color: AppColors.primary,
-                            fontWeight: FontWeight.w800)),
+                    onTap: () {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(content: Text('Tính năng đặt lại mật khẩu sắp có!')),
+                      );
+                    },
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 12),
+                      child: Text('Quên mật khẩu?',
+                          style: AppTheme.body(
+                              color: AppColors.primary,
+                              fontWeight: FontWeight.w800)),
+                    ),
                   ),
                 ),
                 if (authState.error != null) ...[
@@ -163,10 +175,13 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                             color: AppColors.mutedForeground)),
                     GestureDetector(
                       onTap: () => context.go('/register'),
-                      child: Text('Đăng ký',
-                          style: AppTheme.body(
-                              fontWeight: FontWeight.w800,
-                              color: AppColors.primary)),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 12),
+                        child: Text('Đăng ký',
+                            style: AppTheme.body(
+                                fontWeight: FontWeight.w800,
+                                color: AppColors.primary)),
+                      ),
                     ),
                   ],
                 ),

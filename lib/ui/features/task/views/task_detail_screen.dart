@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
@@ -24,9 +25,9 @@ class TaskDetailScreen extends ConsumerWidget {
         body: Column(
           children: [
             _buildHeader(context),
-            const Expanded(
+            Expanded(
               child: EmptyStateWidget(
-                emoji: '❓',
+                icon: PhosphorIcons.question(),
                 title: 'Không tìm thấy task',
               ),
             ),
@@ -61,10 +62,10 @@ class TaskDetailScreen extends ConsumerWidget {
                                 style: AppTheme.heading(fontSize: 22)),
                           ),
                           if (task.sensitiveFlag)
-                            const StatusBadge(
+                            StatusBadge(
                               label: 'Nhạy cảm',
                               color: Colors.orange,
-                              icon: Icons.visibility_off,
+                              icon: PhosphorIcons.eyeSlash(),
                             ),
                         ],
                       ),
@@ -82,7 +83,7 @@ class TaskDetailScreen extends ConsumerWidget {
                           StatusBadge(
                             label: _taskTypeLabel(task.type),
                             color: AppColors.primary,
-                            icon: Icons.repeat,
+                            icon: PhosphorIcons.arrowsCounterClockwise(),
                           ),
                           if (task.category != null)
                             StatusBadge(
@@ -90,22 +91,22 @@ class TaskDetailScreen extends ConsumerWidget {
                               color: AppColors.secondary,
                             ),
                           if (task.accountabilityEnabled)
-                            const StatusBadge(
+                            StatusBadge(
                               label: 'Accountability',
                               color: Colors.deepPurple,
-                              icon: Icons.people,
+                              icon: PhosphorIcons.usersThree(),
                             ),
                           if (task.countTowardStreak)
-                            const StatusBadge(
+                            StatusBadge(
                               label: 'Streak',
                               color: Color(0xFFFF6B6B),
-                              icon: Icons.local_fire_department,
+                              icon: PhosphorIcons.flame(),
                             ),
                         ],
                       ),
                       const SizedBox(height: 16),
                       _InfoRow(
-                          emoji: '⏰',
+                          icon: PhosphorIcons.alarm(),
                           label: 'Hạn chót',
                           value: task.dueAt != null
                               ? DateFormat('HH:mm - dd/MM/yyyy')
@@ -113,19 +114,19 @@ class TaskDetailScreen extends ConsumerWidget {
                               : 'Chưa đặt'),
                       const SizedBox(height: 8),
                       _InfoRow(
-                          emoji: '⏳',
+                          icon: PhosphorIcons.hourglass(),
                           label: 'Grace period',
                           value: '${task.gracePeriodMinutes} phút'),
                       const SizedBox(height: 8),
                       _InfoRow(
-                          emoji: '🔒',
+                          icon: PhosphorIcons.lock(),
                           label: 'Lock window',
                           value:
                               '${task.lockWindowMinutes} phút trước deadline'),
                       if (task.accountabilityEnabled) ...[
                         const SizedBox(height: 8),
                         _InfoRow(
-                            emoji: '👁️',
+                            icon: PhosphorIcons.eye(),
                             label: 'Visibility',
                             value:
                                 _visibilityLabel(task.visibilityMode)),
@@ -134,7 +135,7 @@ class TaskDetailScreen extends ConsumerWidget {
                   ),
                 ),
                 const SizedBox(height: 24),
-                SectionHeader(title: 'Lịch sử thực hiện', emoji: '📋'),
+                SectionHeader(title: 'Lịch sử thực hiện', icon: PhosphorIcons.clipboardText()),
                 if (taskOccurrences.isEmpty)
                   Padding(
                     padding: const EdgeInsets.all(32),
@@ -167,8 +168,7 @@ class TaskDetailScreen extends ConsumerWidget {
   Widget _buildHeader(BuildContext context,
       {WidgetRef? ref, TaskTemplate? task}) {
     return Container(
-      padding: EdgeInsets.fromLTRB(
-          20, MediaQuery.of(context).padding.top + 12, 20, 16),
+      padding: EdgeInsets.fromLTRB(16, MediaQuery.of(context).padding.top + 12, 16, 14),
       decoration: const BoxDecoration(
         color: AppColors.card,
         border:
@@ -177,36 +177,32 @@ class TaskDetailScreen extends ConsumerWidget {
       child: Row(
         children: [
           NeoIconButton(
-            size: 40,
+            size: 44,
             onTap: () => context.pop(),
-            child: const Text('←',
-                style: TextStyle(
-                    fontSize: 20, fontWeight: FontWeight.bold)),
+            child: PhosphorIcon(PhosphorIcons.arrowLeft(PhosphorIconsStyle.bold), size: 24),
           ),
           const SizedBox(width: 12),
-          const Text('📋', style: TextStyle(fontSize: 24)),
-          const SizedBox(width: 8),
           Expanded(
             child: Text('Chi tiết Task',
-                style: AppTheme.heading(fontSize: 22)),
+                style: AppTheme.heading(fontSize: 24)),
           ),
           if (task != null && ref != null)
             PopupMenuButton(
               itemBuilder: (context) => [
-                const PopupMenuItem(
+                PopupMenuItem(
                   value: 'edit',
                   child: ListTile(
-                    leading: Icon(Icons.edit),
-                    title: Text('Chỉnh sửa'),
+                    leading: PhosphorIcon(PhosphorIcons.pencilSimple()),
+                    title: const Text('Chỉnh sửa'),
                     contentPadding: EdgeInsets.zero,
                   ),
                 ),
-                const PopupMenuItem(
+                PopupMenuItem(
                   value: 'delete',
                   child: ListTile(
-                    leading: Icon(Icons.delete, color: Colors.red),
+                    leading: PhosphorIcon(PhosphorIcons.trash(), color: Colors.red),
                     title:
-                        Text('Xóa', style: TextStyle(color: Colors.red)),
+                        const Text('Xóa', style: TextStyle(color: Colors.red)),
                     contentPadding: EdgeInsets.zero,
                   ),
                 ),
@@ -275,12 +271,12 @@ class TaskDetailScreen extends ConsumerWidget {
 }
 
 class _InfoRow extends StatelessWidget {
-  final String emoji;
+  final PhosphorIconData icon;
   final String label;
   final String value;
 
   const _InfoRow({
-    required this.emoji,
+    required this.icon,
     required this.label,
     required this.value,
   });
@@ -289,7 +285,7 @@ class _InfoRow extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        Text(emoji, style: const TextStyle(fontSize: 16)),
+        PhosphorIcon(icon, size: 20),
         const SizedBox(width: 8),
         Text('$label: ',
             style: AppTheme.body(
@@ -315,14 +311,14 @@ class _OccurrenceHistoryItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final (statusColor, statusEmoji, statusLabel) = _statusInfo();
+    final (statusColor, statusIcon, statusLabel) = _statusInfo();
 
     return NeoCard(
       padding: const EdgeInsets.all(14),
       shadow: AppShadows.small(),
       child: Row(
         children: [
-          Text(statusEmoji, style: const TextStyle(fontSize: 22)),
+          PhosphorIcon(statusIcon, size: 26, color: statusColor),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
@@ -364,15 +360,15 @@ class _OccurrenceHistoryItem extends StatelessWidget {
     );
   }
 
-  (Color, String, String) _statusInfo() {
+  (Color, PhosphorIconData, String) _statusInfo() {
     return switch (occurrence.status) {
-      OccurrenceStatus.completedOnTime => (Colors.green, '✅', 'Đúng hạn'),
-      OccurrenceStatus.completedLate => (Colors.orange, '⚠️', 'Muộn'),
-      OccurrenceStatus.failed => (AppColors.destructive, '❌', 'Thất bại'),
+      OccurrenceStatus.completedOnTime => (Colors.green, PhosphorIcons.checkCircle(PhosphorIconsStyle.bold), 'Đúng hạn'),
+      OccurrenceStatus.completedLate => (Colors.orange, PhosphorIcons.warning(), 'Muộn'),
+      OccurrenceStatus.failed => (AppColors.destructive, PhosphorIcons.xCircle(PhosphorIconsStyle.bold), 'Thất bại'),
       OccurrenceStatus.active => occurrence.isOverdue
-          ? (AppColors.destructive, '🚨', 'Quá hạn')
-          : (AppColors.primary, '⏳', 'Đang chờ'),
-      _ => (AppColors.mutedForeground, '⚪', ''),
+          ? (AppColors.destructive, PhosphorIcons.warning(), 'Quá hạn')
+          : (AppColors.primary, PhosphorIcons.hourglass(PhosphorIconsStyle.bold), 'Đang chờ'),
+      _ => (AppColors.mutedForeground, PhosphorIcons.minus(), ''),
     };
   }
 }

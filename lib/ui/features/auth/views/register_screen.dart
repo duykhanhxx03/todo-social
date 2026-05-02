@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
 import '../../../../data/providers.dart';
 import '../../../core/theme.dart';
 import '../../../core/widgets.dart';
@@ -63,11 +64,9 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
             child: Row(
               children: [
                 NeoIconButton(
-                  size: 40,
+                  size: 48,
                   onTap: () => context.go('/login'),
-                  child: const Text('←',
-                      style: TextStyle(
-                          fontSize: 20, fontWeight: FontWeight.bold)),
+                  child: PhosphorIcon(PhosphorIcons.arrowLeft(PhosphorIconsStyle.bold), size: 24),
                 ),
               ],
             ),
@@ -91,10 +90,9 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                       controller: _displayNameController,
                       labelText: 'Tên hiển thị',
                       hintText: 'Nhập tên của bạn',
-                      prefixIcon: const Padding(
-                        padding: EdgeInsets.only(left: 12, right: 4),
-                        child:
-                            Text('👤', style: TextStyle(fontSize: 18)),
+                      prefixIcon: SizedBox(
+                        width: 48,
+                        child: Center(child: PhosphorIcon(PhosphorIcons.user(PhosphorIconsStyle.bold), size: 22)),
                       ),
                       validator: (v) {
                         if (v == null || v.isEmpty) {
@@ -108,10 +106,9 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                       controller: _usernameController,
                       labelText: 'Username',
                       hintText: 'Chọn username',
-                      prefixIcon: const Padding(
-                        padding: EdgeInsets.only(left: 12, right: 4),
-                        child:
-                            Text('@', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                      prefixIcon: const SizedBox(
+                        width: 48,
+                        child: Center(child: Text('@', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold))),
                       ),
                       validator: (v) {
                         if (v == null || v.isEmpty) {
@@ -129,10 +126,9 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                       labelText: 'Email',
                       hintText: 'Nhập email của bạn',
                       keyboardType: TextInputType.emailAddress,
-                      prefixIcon: const Padding(
-                        padding: EdgeInsets.only(left: 12, right: 4),
-                        child:
-                            Text('📧', style: TextStyle(fontSize: 18)),
+                      prefixIcon: SizedBox(
+                        width: 48,
+                        child: Center(child: PhosphorIcon(PhosphorIcons.envelope(PhosphorIconsStyle.bold), size: 22)),
                       ),
                       validator: (v) {
                         if (v == null || v.isEmpty) {
@@ -150,19 +146,21 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                       labelText: 'Mật khẩu',
                       hintText: 'Tối thiểu 8 ký tự',
                       obscureText: _obscurePassword,
-                      prefixIcon: const Padding(
-                        padding: EdgeInsets.only(left: 12, right: 4),
-                        child:
-                            Text('🔑', style: TextStyle(fontSize: 18)),
+                      prefixIcon: SizedBox(
+                        width: 48,
+                        child: Center(child: PhosphorIcon(PhosphorIcons.key(PhosphorIconsStyle.bold), size: 22)),
                       ),
                       suffixIcon: GestureDetector(
                         onTap: () => setState(
                             () => _obscurePassword = !_obscurePassword),
                         child: Padding(
                           padding: const EdgeInsets.only(right: 12),
-                          child: Text(
-                            _obscurePassword ? '👁️' : '🙈',
-                            style: const TextStyle(fontSize: 18),
+                          child: PhosphorIcon(
+                            _obscurePassword
+                                ? PhosphorIcons.eye(PhosphorIconsStyle.bold)
+                                : PhosphorIcons.eyeSlash(PhosphorIconsStyle.bold),
+                            size: 22,
+                            color: AppColors.mutedForeground,
                           ),
                         ),
                       ),
@@ -182,10 +180,9 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                       labelText: 'Xác nhận mật khẩu',
                       hintText: 'Nhập lại mật khẩu',
                       obscureText: _obscurePassword,
-                      prefixIcon: const Padding(
-                        padding: EdgeInsets.only(left: 12, right: 4),
-                        child:
-                            Text('🔑', style: TextStyle(fontSize: 18)),
+                      prefixIcon: SizedBox(
+                        width: 48,
+                        child: Center(child: PhosphorIcon(PhosphorIcons.keyReturn(PhosphorIconsStyle.bold), size: 22)),
                       ),
                       validator: (v) {
                         if (v != _passwordController.text) {
@@ -240,10 +237,13 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                                 color: AppColors.mutedForeground)),
                         GestureDetector(
                           onTap: () => context.go('/login'),
-                          child: Text('Đăng nhập',
-                              style: AppTheme.body(
-                                  fontWeight: FontWeight.w800,
-                                  color: AppColors.primary)),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 12),
+                            child: Text('Đăng nhập',
+                                style: AppTheme.body(
+                                    fontWeight: FontWeight.w800,
+                                    color: AppColors.primary)),
+                          ),
                         ),
                       ],
                     ),
